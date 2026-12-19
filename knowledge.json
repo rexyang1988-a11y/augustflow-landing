@@ -4,7 +4,7 @@
     "website": "https://augustflow.app",
     "phone": "+959670090001",
     "email": "contact@augustflow.app",
-    "qrImageUrl": "https://augustflow.app/assets/payment-qr.png",
+    "qrImageUrl": “https://augustflow.app/payment-qr.png”,
     "paymentNote": "Notes မှာ 'Payment' လို့ရေးပေးပါ။ ငွေလွှဲပြီးပါက ပြေစာ (Screenshot) ကို ဒီ chat မှာ ပြန်ပို့ပေးပါ။"
   },
   "apps": [
