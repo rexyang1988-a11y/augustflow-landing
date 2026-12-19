@@ -37,7 +37,20 @@
   <header class="sticky top-0 z-40 bg-[#0C1E54]/95 backdrop-blur border-b border-white/10 text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-2.5 shrink-0">
-        <img id="header-logo" src="assets/augustflow-logo.png" alt="August Flow" class="h-9 w-auto rounded-md object-contain bg-white/95 px-1.5 py-0.5" onerror="this.style.display='none'" />
+        <span class="w-9 h-9 rounded-xl bg-[#071233] border border-cyan-300/35 flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="afLogoHeader" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#06B6D4" />
+                <stop offset="55%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#7C3AED" />
+              </linearGradient>
+            </defs>
+            <path d="M14 44C14 26 24 14 31 14C37 14 39 28 45 34C50 39 54 36 54 30C54 24 48 22 42 27L22 45C17 49 14 48 14 44Z"
+                  stroke="url(#afLogoHeader)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M22 45C29 48 36 42 42 35" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+          </svg>
+        </span>
         <div class="leading-tight">
           <div class="font-extrabold tracking-wide text-sm sm:text-base">AUGUST FLOW</div>
           <div class="text-[10px] text-cyan-200/85 tracking-wider">ENTERPRISE APP SOLUTIONS</div>
@@ -108,7 +121,7 @@
           </div>
           <div class="rounded-xl bg-gradient-to-r from-[#1D4ED8]/40 to-[#7C3AED]/40 p-4 border border-white/15">
             <div class="text-xs text-slate-200">Featured Personal Suite</div>
-            <div class="text-base font-bold mt-0.5">Eain • eain.augustflow.app</div>
+            <div class="text-base font-bold mt-0.5">Eain &bull; eain.augustflow.app</div>
             <div class="text-xs text-cyan-100/90 mt-1">Family Vault, Gold Average &amp; Multi-Device Sync</div>
           </div>
         </div>
@@ -162,8 +175,21 @@
 
       <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-300">
         <div class="flex items-center gap-3">
-          <img src="assets/augustflow-icon.png" alt="Icon" class="w-7 h-7 rounded-md object-cover" onerror="this.style.display='none'" />
-          <span id="rights-text">© August Flow. All rights reserved.</span>
+          <span class="w-7 h-7 rounded-md bg-[#071233] border border-cyan-300/35 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-5 h-5" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="afLogoFooter" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#06B6D4" />
+                  <stop offset="55%" stop-color="#6366F1" />
+                  <stop offset="100%" stop-color="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <path d="M14 44C14 26 24 14 31 14C37 14 39 28 45 34C50 39 54 36 54 30C54 24 48 22 42 27L22 45C17 49 14 48 14 44Z"
+                    stroke="url(#afLogoFooter)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M22 45C29 48 36 42 42 35" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+            </svg>
+          </span>
+          <span id="rights-text">&copy; August Flow. All rights reserved.</span>
         </div>
         <div id="social-links" class="flex flex-wrap items-center gap-4"></div>
       </div>
@@ -171,12 +197,15 @@
   </footer>
 
   <script>
-    const CFG = window.AUGUST_FLOW_CONFIG;
+    const CFG = window.AUGUST_FLOW_CONFIG || {};
     let currentLang = "en";
 
     function setLang(lang) {
       currentLang = lang;
-      const t = CFG.i18n[lang] || CFG.i18n.en;
+      const i18n = CFG.i18n || {};
+      const t = i18n[lang] || i18n.en;
+      if (!t) return;
+
       document.documentElement.lang = lang === "my" ? "my" : "en";
 
       const btnEn = document.getElementById("btn-en");
@@ -205,7 +234,7 @@
 
       document.getElementById("pillars-title").textContent = t.pillarsTitle;
       document.getElementById("pillars-sub").textContent = t.pillarsSub;
-      document.getElementById("pillars-grid").innerHTML = t.pillars.map((p, i) => `
+      document.getElementById("pillars-grid").innerHTML = (t.pillars || []).map((p, i) => `
         <div class="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6 hover:border-indigo-300 transition">
           <div class="w-9 h-9 rounded-xl brand-gradient text-white font-bold flex items-center justify-center text-sm mb-4">0${i + 1}</div>
           <h3 class="font-bold text-[#0C1E54] text-lg">${p.title}</h3>
@@ -215,7 +244,7 @@
 
       document.getElementById("apps-title").textContent = t.appsTitle;
       document.getElementById("apps-sub").textContent = t.appsSub;
-      document.getElementById("apps-grid").innerHTML = t.apps.map(app => `
+      document.getElementById("apps-grid").innerHTML = (t.apps || []).map(app => `
         <div class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between shadow-sm">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -225,8 +254,8 @@
             <p class="text-slate-600 text-sm leading-relaxed">${app.desc}</p>
           </div>
           <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-400 truncate">${app.url.replace("https://", "")}</span>
-            <a href="${app.url}" target="_blank" rel="noopener" class="font-semibold text-indigo-600 hover:text-indigo-800">Open →</a>
+            <span class="text-slate-400 truncate">${String(app.url || "").replace("https://", "")}</span>
+            <a href="${app.url}" target="_blank" rel="noopener" class="font-semibold text-indigo-600 hover:text-indigo-800">Open &rarr;</a>
           </div>
         </div>
       `).join("");
@@ -241,7 +270,7 @@
       document.getElementById("cta-sub").textContent = t.ctaSub;
       document.getElementById("rights-text").textContent = t.rights;
 
-      const c = CFG.contact;
+      const c = CFG.contact || {};
       const btns = [
         c.phone ? `<a href="tel:${c.phone}" class="brand-gradient px-5 py-2.5 rounded-xl font-semibold text-sm">${t.callBtn}: ${c.phone}</a>` : "",
         c.email ? `<a href="mailto:${c.email}" class="bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-2.5 rounded-xl font-semibold text-sm">${t.emailBtn}: ${c.email}</a>` : "",
