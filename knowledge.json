@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "name": "August Flow",
+    "website": "https://augustflow.app",
+    "phone": "+959670090001",
+    "email": "contact@augustflow.app",
+    "qrImageUrl": "https://augustflow.app/assets/payment-qr.png",
+    "paymentNote": "Notes မှာ 'Payment' လို့ရေးပေးပါ။ ငွေလွှဲပြီးပါက ပြေစာ (Screenshot) ကို ဒီ chat မှာ ပြန်ပို့ပေးပါ။"
+  },
+  "apps": [
+    {
+      "code": "eain",
+      "name": "Eain (Family Expense & Living)",
+      "price_mmk": 29000,
+      "billing": "One-time Lifetime (Pro Family Sync)",
+      "url": "https://eain.augustflow.app",
+      "features": "Owner 1, Admin 1, Member 3 + Add-on, 4-digit PIN, Client-owned Google Drive storage, Gold average (MMK ref only), Family Chat, Shared Calendar, Car Renewal reminder, Pro push alert."
+    },
+    {
+      "code": "construction",
+      "name": "Construction Operations Portal",
+      "price_mmk": 150000,
+      "billing": "White-Label Setup (Zero Monthly Server Cost)",
+      "url": "https://demo.augustflow.app",
+      "features": "Site expenses, labor & equipment tracking, voucher OCR, Role-based access, Client-owned Google Drive sync."
+    },
+    {
+      "code": "events",
+      "name": "Pwe (Multi-Event Invite & Budget)",
+      "price_mmk": 35000,
+      "billing": "Per Event / Lifetime Template",
+      "url": "https://events.augustflow.app",
+      "features": "Wedding, Birthday & Anniversary digital invites, RSVP, seating plan & gift ledger."
+    },
+    {
+      "code": "couple",
+      "name": "Couple Space",
+      "price_mmk": 19000,
+      "billing": "One-time Lifetime",
+      "url": "https://couple.augustflow.app",
+      "features": "Trip jars, multi-currency overseas expense tracker, check-in notes & shared calendar."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Data တွေက ဘယ်မှာသိမ်းတာလဲ? လုံခြုံရဲ့လား?",
+      "a": "User ကိုယ်ပိုင် Google Drive ထဲမှာပဲ သိမ်းတာဖြစ်လို့ August Flow ဘက်က လုံးဝ မမြင်ရပါဘူး။ 100% Data Ownership ဖြစ်ပြီး လစဉ် Server ဖိုး $0 ပါ။"
+    },
+    {
+      "q": "Enterprise Custom App ဒါမှမဟုတ် AI Automation လုပ်ချင်ရင် ဘယ်လိုဆက်သွယ်ရမလဲ?",
+      "a": "လုပ်ငန်းအတွက် Custom App သို့မဟုတ် AI Chatbot/Automation ဆွေးနွေးလိုပါက ဖုန်းနံပါတ်နဲ့ အဆင်ပြေမယ့် အချိန်လေး ပေးခဲ့ပါ။ ကျွန်တော်တို့ဘက်က ပြန်လည်ဆက်သွယ်ပေးပါမယ်။"
+    }
+  ]
+}
