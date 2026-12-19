@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUGUST FLOW — Enterprise App Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./site-config.js"></script>
+  <style>
+    :root {
+      --navy: #0C1E54;
+      --blue: #1D4ED8;
+      --cyan: #06B6D4;
+      --indigo: #6366F1;
+      --violet: #7C3AED;
+    }
+    body {
+      font-family: "Inter", "Noto Sans Myanmar", sans-serif;
+      background: #F4F6FA;
+      color: #0F172A;
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--indigo) 55%, var(--violet) 100%);
+    }
+    .hero-surface {
+      background: radial-gradient(circle at 82% 22%, rgba(6, 182, 212, 0.22), transparent 42%),
+                  radial-gradient(circle at 65% 75%, rgba(124, 58, 237, 0.26), transparent 48%),
+                  linear-gradient(135deg, #071233 0%, #0C1E54 60%, #13255E 100%);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#0C1E54]/95 backdrop-blur border-b border-white/10 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <img id="header-logo" src="assets/augustflow-logo.png" alt="August Flow" class="h-9 w-auto rounded-md object-contain bg-white/95 px-1.5 py-0.5" onerror="this.style.display='none'" />
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-wide text-sm sm:text-base">AUGUST FLOW</div>
+          <div class="text-[10px] text-cyan-200/85 tracking-wider">ENTERPRISE APP SOLUTIONS</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-200">
+        <a href="#solutions" id="nav-solutions" class="hover:text-cyan-300 transition">Solutions</a>
+        <a href="#apps" id="nav-apps" class="hover:text-cyan-300 transition">Apps</a>
+        <a href="#ownership" id="nav-ownership" class="hover:text-cyan-300 transition">Ownership</a>
+        <a href="#contact" id="nav-contact" class="hover:text-cyan-300 transition">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
+          <button type="button" id="btn-en" onclick="setLang('en')" class="px-2.5 py-1 rounded-md bg-white text-[#0C1E54]">EN</button>
+          <button type="button" id="btn-my" onclick="setLang('my')" class="px-2.5 py-1 rounded-md text-slate-200 hover:text-white">မြန်မာ</button>
+        </div>
+        <a id="header-cta" href="#contact" class="brand-gradient text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow hover:opacity-95 transition">
+          Book a Demo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" class="hero-surface text-white py-16 sm:py-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <span id="hero-badge" class="inline-block text-xs font-bold tracking-wider uppercase px-3 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-300/30 text-cyan-200">
+          ENTERPRISE APP SOLUTIONS
+        </span>
+        <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+          Smart Enterprise App Solutions
+        </h1>
+        <p id="hero-sub" class="text-slate-200/90 text-base sm:text-lg max-w-2xl leading-relaxed">
+          Automate your operations, finances, and workforce with custom White-Label software.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a id="cta-primary" href="#contact" class="brand-gradient px-6 py-3 rounded-xl font-semibold text-sm sm:text-base shadow-lg hover:opacity-95 transition">
+            Book a Demo
+          </a>
+          <a id="cta-secondary" href="#apps" class="px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-white/10 hover:bg-white/15 border border-white/15 transition">
+            Explore Apps
+          </a>
+        </div>
+        <div class="flex flex-wrap gap-6 pt-3 text-sm text-slate-300">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="trust-1">100% Data Ownership</span></span>
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cyan-400"></span><span id="trust-2">Zero Server Cost</span></span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-200">Architecture Preview</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Cloudflare + Drive</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-left">
+            <div class="rounded-xl bg-[#09163C]/80 p-3.5 border border-white/10">
+              <div class="text-xs text-slate-300">White-Label</div>
+              <div class="text-lg font-bold text-white mt-0.5">RBAC &amp; PIN</div>
+            </div>
+            <div class="rounded-xl bg-[#09163C]/80 p-3.5 border border-white/10">
+              <div class="text-xs text-slate-300">PWA Sync</div>
+              <div class="text-lg font-bold text-cyan-300 mt-0.5">Offline-First</div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-gradient-to-r from-[#1D4ED8]/40 to-[#7C3AED]/40 p-4 border border-white/15">
+            <div class="text-xs text-slate-200">Featured Personal Suite</div>
+            <div class="text-base font-bold mt-0.5">Eain • eain.augustflow.app</div>
+            <div class="text-xs text-cyan-100/90 mt-1">Family Vault, Gold Average &amp; Multi-Device Sync</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Solutions -->
+  <section id="solutions" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 id="pillars-title" class="text-2xl sm:text-4xl font-extrabold text-[#0C1E54]">Our Core Solutions</h2>
+        <p id="pillars-sub" class="text-slate-600 mt-2">All-in-One Operations &amp; Finance Management</p>
+      </div>
+      <div id="pillars-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- Apps Suite -->
+  <section id="apps" class="py-16 sm:py-20 bg-[#F4F6FA]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 id="apps-title" class="text-2xl sm:text-4xl font-extrabold text-[#0C1E54]">Apps &amp; Solutions Suite</h2>
+        <p id="apps-sub" class="text-slate-600 mt-2">Enterprise portals and personal PWAs.</p>
+      </div>
+      <div id="apps-grid" class="grid md:grid-cols-2 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Data Ownership Flow -->
+  <section id="ownership" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <h2 id="ownership-title" class="text-2xl sm:text-4xl font-extrabold text-[#0C1E54]">100% Data Ownership</h2>
+      <p id="ownership-sub" class="text-slate-600 mt-2 mb-10">Your data stays in your complete control.</p>
+      <div class="grid sm:grid-cols-3 gap-4 items-center">
+        <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 font-semibold text-[#0C1E54]" id="step-1">Your Team</div>
+        <div class="rounded-2xl brand-gradient p-6 font-bold text-white shadow-lg" id="step-2">August Flow Engine</div>
+        <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 font-semibold text-[#0C1E54]" id="step-3">Your Google Drive</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA & Footer -->
+  <footer id="contact" class="bg-[#0C1E54] text-white pt-16 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto space-y-4 pb-12 border-b border-white/15">
+        <h2 id="cta-title" class="text-2xl sm:text-4xl font-extrabold">Ready to Scale Your Business?</h2>
+        <p id="cta-sub" class="text-slate-200/85">Launch your custom white-label app in minutes.</p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2" id="contact-buttons"></div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-300">
+        <div class="flex items-center gap-3">
+          <img src="assets/augustflow-icon.png" alt="Icon" class="w-7 h-7 rounded-md object-cover" onerror="this.style.display='none'" />
+          <span id="rights-text">© August Flow. All rights reserved.</span>
+        </div>
+        <div id="social-links" class="flex flex-wrap items-center gap-4"></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CFG = window.AUGUST_FLOW_CONFIG;
+    let currentLang = "en";
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = CFG.i18n[lang] || CFG.i18n.en;
+      document.documentElement.lang = lang === "my" ? "my" : "en";
+
+      const btnEn = document.getElementById("btn-en");
+      const btnMy = document.getElementById("btn-my");
+      if (lang === "en") {
+        btnEn.className = "px-2.5 py-1 rounded-md bg-white text-[#0C1E54]";
+        btnMy.className = "px-2.5 py-1 rounded-md text-slate-200 hover:text-white";
+      } else {
+        btnMy.className = "px-2.5 py-1 rounded-md bg-white text-[#0C1E54]";
+        btnEn.className = "px-2.5 py-1 rounded-md text-slate-200 hover:text-white";
+      }
+
+      document.getElementById("nav-solutions").textContent = t.nav.solutions;
+      document.getElementById("nav-apps").textContent = t.nav.apps;
+      document.getElementById("nav-ownership").textContent = t.nav.ownership;
+      document.getElementById("nav-contact").textContent = t.nav.contact;
+      document.getElementById("header-cta").textContent = t.ctaPrimary;
+
+      document.getElementById("hero-badge").textContent = t.badge;
+      document.getElementById("hero-title").textContent = t.heroTitle;
+      document.getElementById("hero-sub").textContent = t.heroSub;
+      document.getElementById("cta-primary").textContent = t.ctaPrimary;
+      document.getElementById("cta-secondary").textContent = t.ctaSecondary;
+      document.getElementById("trust-1").textContent = t.trust1;
+      document.getElementById("trust-2").textContent = t.trust2;
+
+      document.getElementById("pillars-title").textContent = t.pillarsTitle;
+      document.getElementById("pillars-sub").textContent = t.pillarsSub;
+      document.getElementById("pillars-grid").innerHTML = t.pillars.map((p, i) => `
+        <div class="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6 hover:border-indigo-300 transition">
+          <div class="w-9 h-9 rounded-xl brand-gradient text-white font-bold flex items-center justify-center text-sm mb-4">0${i + 1}</div>
+          <h3 class="font-bold text-[#0C1E54] text-lg">${p.title}</h3>
+          <p class="text-slate-600 text-sm mt-2 leading-relaxed">${p.desc}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("apps-title").textContent = t.appsTitle;
+      document.getElementById("apps-sub").textContent = t.appsSub;
+      document.getElementById("apps-grid").innerHTML = t.apps.map(app => `
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-[#0C1E54] text-lg">${app.name}</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">${app.tag}</span>
+            </div>
+            <p class="text-slate-600 text-sm leading-relaxed">${app.desc}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-400 truncate">${app.url.replace("https://", "")}</span>
+            <a href="${app.url}" target="_blank" rel="noopener" class="font-semibold text-indigo-600 hover:text-indigo-800">Open →</a>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("ownership-title").textContent = t.ownershipTitle;
+      document.getElementById("ownership-sub").textContent = t.ownershipSub;
+      document.getElementById("step-1").textContent = t.step1;
+      document.getElementById("step-2").textContent = t.step2;
+      document.getElementById("step-3").textContent = t.step3;
+
+      document.getElementById("cta-title").textContent = t.ctaTitle;
+      document.getElementById("cta-sub").textContent = t.ctaSub;
+      document.getElementById("rights-text").textContent = t.rights;
+
+      const c = CFG.contact;
+      const btns = [
+        c.phone ? `<a href="tel:${c.phone}" class="brand-gradient px-5 py-2.5 rounded-xl font-semibold text-sm">${t.callBtn}: ${c.phone}</a>` : "",
+        c.email ? `<a href="mailto:${c.email}" class="bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-2.5 rounded-xl font-semibold text-sm">${t.emailBtn}: ${c.email}</a>` : "",
+        c.telegramUrl ? `<a href="${c.telegramUrl}" target="_blank" rel="noopener" class="bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-2.5 rounded-xl font-semibold text-sm">Telegram</a>` : ""
+      ].filter(Boolean).join("");
+      document.getElementById("contact-buttons").innerHTML = btns;
+
+      const socials = [
+        c.facebookUrl ? `<a href="${c.facebookUrl}" target="_blank" rel="noopener" class="hover:text-cyan-300">Facebook</a>` : "",
+        c.tiktokUrl ? `<a href="${c.tiktokUrl}" target="_blank" rel="noopener" class="hover:text-cyan-300">TikTok</a>` : "",
+        c.email ? `<a href="mailto:${c.email}" class="hover:text-cyan-300">${c.email}</a>` : ""
+      ].filter(Boolean).join("");
+      document.getElementById("social-links").innerHTML = socials;
+    }
+
+    setLang("en");
+  </script>
+</body>
+</html>
