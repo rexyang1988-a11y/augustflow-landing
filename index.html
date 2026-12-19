@@ -17,10 +17,10 @@
       --indigo: #6366F1;
       --violet: #7C3AED;
     }
-    body {
-      font-family: "Inter", "Noto Sans Myanmar", sans-serif;
-      background: #F4F6FA;
+    html, body {
+      background: #071233;
       color: #0F172A;
+      font-family: "Inter", "Noto Sans Myanmar", sans-serif;
     }
     .brand-gradient {
       background: linear-gradient(135deg, var(--cyan) 0%, var(--indigo) 55%, var(--violet) 100%);
@@ -30,17 +30,9 @@
                   radial-gradient(circle at 65% 78%, rgba(124, 58, 237, 0.28), transparent 50%),
                   linear-gradient(135deg, #071233 0%, #0C1E54 58%, #13255E 100%);
     }
-    .stack-card {
-      transform: perspective(1100px) rotateX(10deg) rotateY(-12deg);
-      transition: transform 0.35s ease;
-    }
-    .stack-card:hover {
-      transform: perspective(1100px) rotateX(4deg) rotateY(-5deg) translateY(-4px);
-    }
   </style>
 </head>
 <body class="antialiased">
-  <!-- Reusable Brand Mark Template -->
   <template id="af-mark-template">
     <svg viewBox="0 0 128 128" class="w-full h-full" fill="none" aria-hidden="true">
       <defs>
@@ -61,16 +53,13 @@
         </linearGradient>
       </defs>
       <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#afSqBg)" stroke="rgba(125,211,252,0.28)" stroke-width="2" />
-      <!-- Left delta/ribbon loop -->
       <path d="M24 76C24 47 42 32 54 36C64 39 67 60 77 73C86 85 103 84 104 68C105 55 94 49 82 56L46 82C33 91 24 88 24 76Z"
             stroke="url(#afRibbonMain)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-      <!-- Crossing ribbon highlight -->
       <path d="M35 83L79 52C89 46 102 52 103 65"
             stroke="url(#afRibbonSub)" stroke-width="7.5" stroke-linecap="round" opacity="0.92" />
     </svg>
   </template>
 
-  <!-- Header (Mobile 1-line CTA guaranteed) -->
   <header class="sticky top-0 z-40 bg-[#0C1E54]/95 backdrop-blur border-b border-white/10 text-white">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
       <a href="#top" class="flex items-center gap-2 min-w-0 shrink-0">
@@ -100,9 +89,8 @@
     </div>
   </header>
 
-  <!-- Hero -->
-  <section id="top" class="hero-surface text-white py-14 sm:py-24 overflow-hidden">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
+  <section id="top" class="hero-surface text-white min-h-[calc(100vh-4rem)] flex items-center py-12 sm:py-20 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center w-full">
       <div class="lg:col-span-6 space-y-5">
         <span id="hero-badge" class="inline-block text-[11px] sm:text-xs font-bold tracking-wider uppercase px-3 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-300/30 text-cyan-200">
           ENTERPRISE APP SOLUTIONS • ZERO SERVER COST
@@ -127,66 +115,20 @@
         </div>
       </div>
 
-      <!-- 3D Exploded Multi-Device Sync Showcase -->
       <div class="lg:col-span-6 relative">
-        <div class="stack-card rounded-3xl bg-white/10 border border-white/15 backdrop-blur p-4 sm:p-6 shadow-2xl space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-200">3D Multi-Device Sync</span>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Phone • Tablet • PC</span>
-          </div>
-
-          <!-- Exploded Device Layers -->
-          <div class="grid grid-cols-12 gap-3 items-end">
-            <!-- PC Layer -->
-            <div class="col-span-7 rounded-2xl bg-[#071233]/90 border border-cyan-300/25 p-3.5 shadow-xl">
-              <div class="flex items-center justify-between text-[10px] text-cyan-200 mb-2">
-                <span>PC / Desktop</span>
-                <span>Drive Sync</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div class="rounded-lg bg-white/10 p-2">
-                  <div class="text-[9px] text-slate-300">Total Assets</div>
-                  <div class="text-xs font-bold text-white">MMK • USD • Gold</div>
-                </div>
-                <div class="rounded-lg bg-indigo-500/30 p-2">
-                  <div class="text-[9px] text-cyan-100">Roles</div>
-                  <div class="text-xs font-bold text-white">Admin / Member</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tablet Layer -->
-            <div class="col-span-3 rounded-2xl bg-[#0E2464]/95 border border-indigo-300/30 p-3 shadow-xl -translate-y-3">
-              <div class="text-[9px] text-cyan-200 font-semibold">Tablet</div>
-              <div class="mt-2 space-y-1.5">
-                <div class="h-2 rounded bg-cyan-400/70 w-full"></div>
-                <div class="h-2 rounded bg-white/25 w-4/5"></div>
-                <div class="text-[9px] text-emerald-300 pt-1">OCR Ready</div>
-              </div>
-            </div>
-
-            <!-- Phone Layer -->
-            <div class="col-span-2 rounded-2xl bg-[#050C24] border border-violet-300/40 p-2.5 shadow-2xl -translate-y-6">
-              <div class="text-[9px] text-violet-200 font-bold">Phone</div>
-              <div class="mt-2 rounded-md brand-gradient h-10 flex items-center justify-center text-[9px] font-bold">
-                Eain
-              </div>
-            </div>
-          </div>
-
-          <div class="rounded-xl bg-gradient-to-r from-[#1D4ED8]/45 to-[#7C3AED]/45 p-3.5 border border-white/15 flex items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold text-white">Exploded Vault &amp; Telegram Bot Activation</div>
-              <div class="text-[11px] text-cyan-100/90">Client-owned Google Drive • No in-app gateway lock-in</div>
-            </div>
-            <span class="af-mark w-8 h-8 rounded-lg overflow-hidden shrink-0"></span>
-          </div>
+        <div class="rounded-3xl bg-white/5 border border-white/15 backdrop-blur p-2.5 sm:p-3 shadow-2xl overflow-hidden">
+          <img
+            id="hero-3d-img"
+            src="./hero-3d.png"
+            alt="August Flow 3D Multi-Device Sync & Vault"
+            class="w-full h-auto rounded-2xl object-cover"
+            onerror="this.style.display='none'"
+          />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Core Solutions -->
   <section id="solutions" class="py-16 sm:py-20 bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="text-center max-w-2xl mx-auto mb-12">
@@ -197,7 +139,6 @@
     </div>
   </section>
 
-  <!-- Apps Suite -->
   <section id="apps" class="py-16 sm:py-20 bg-[#F4F6FA]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="text-center max-w-2xl mx-auto mb-12">
@@ -208,7 +149,6 @@
     </div>
   </section>
 
-  <!-- Data Ownership Flow -->
   <section id="ownership" class="py-16 sm:py-20 bg-white">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
       <h2 id="ownership-title" class="text-2xl sm:text-4xl font-extrabold text-[#0C1E54]">100% Data Ownership</h2>
@@ -221,7 +161,6 @@
     </div>
   </section>
 
-  <!-- CTA & Footer -->
   <footer id="contact" class="bg-[#0C1E54] text-white pt-16 pb-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="text-center max-w-2xl mx-auto space-y-4 pb-12 border-b border-white/15">
@@ -261,6 +200,13 @@
         el.innerHTML = "";
         el.appendChild(clone);
       });
+    }
+
+    function applyHeroImage() {
+      const img = document.getElementById("hero-3d-img");
+      if (!img) return;
+      const src = (CFG.brand && CFG.brand.heroImageSrc) || "./hero-3d.png";
+      img.src = src;
     }
 
     function setLang(lang) {
@@ -351,6 +297,7 @@
     }
 
     mountBrandMarks();
+    applyHeroImage();
     setLang("en");
   </script>
 </body>
