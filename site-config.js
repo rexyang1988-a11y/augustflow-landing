@@ -2,8 +2,7 @@ window.AUGUST_FLOW_CONFIG = {
   brand: {
     name: "AUGUST FLOW",
     domain: "augustflow.app",
-    logoSrc: "assets/augustflow-logo.png",
-    appIconSrc: "assets/augustflow-icon.png"
+    heroImageSrc: "./hero-3d.png"
   },
   contact: {
     phone: "+959670090001",
