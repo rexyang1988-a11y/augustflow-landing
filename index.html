@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AUGUST FLOW — Enterprise App Solutions</title>
+  <title>AUGUST FLOW — Your Workspace in Your Hands</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -26,74 +26,98 @@
       background: linear-gradient(135deg, var(--cyan) 0%, var(--indigo) 55%, var(--violet) 100%);
     }
     .hero-surface {
-      background: radial-gradient(circle at 82% 22%, rgba(6, 182, 212, 0.22), transparent 42%),
-                  radial-gradient(circle at 65% 75%, rgba(124, 58, 237, 0.26), transparent 48%),
-                  linear-gradient(135deg, #071233 0%, #0C1E54 60%, #13255E 100%);
+      background: radial-gradient(circle at 80% 24%, rgba(6, 182, 212, 0.24), transparent 44%),
+                  radial-gradient(circle at 65% 78%, rgba(124, 58, 237, 0.28), transparent 50%),
+                  linear-gradient(135deg, #071233 0%, #0C1E54 58%, #13255E 100%);
+    }
+    .stack-card {
+      transform: perspective(1100px) rotateX(10deg) rotateY(-12deg);
+      transition: transform 0.35s ease;
+    }
+    .stack-card:hover {
+      transform: perspective(1100px) rotateX(4deg) rotateY(-5deg) translateY(-4px);
     }
   </style>
 </head>
 <body class="antialiased">
-  <!-- Header -->
+  <!-- Reusable Brand Mark Template -->
+  <template id="af-mark-template">
+    <svg viewBox="0 0 128 128" class="w-full h-full" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="afSqBg" x1="12" y1="10" x2="116" y2="118" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#13255E" />
+          <stop offset="55%" stop-color="#0C1E54" />
+          <stop offset="100%" stop-color="#06102B" />
+        </linearGradient>
+        <linearGradient id="afRibbonMain" x1="20" y1="36" x2="108" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#22D3EE" />
+          <stop offset="48%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#8B5CF6" />
+        </linearGradient>
+        <linearGradient id="afRibbonSub" x1="28" y1="88" x2="102" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#A855F7" />
+          <stop offset="55%" stop-color="#6366F1" />
+          <stop offset="100%" stop-color="#06B6D4" />
+        </linearGradient>
+      </defs>
+      <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#afSqBg)" stroke="rgba(125,211,252,0.28)" stroke-width="2" />
+      <!-- Left delta/ribbon loop -->
+      <path d="M24 76C24 47 42 32 54 36C64 39 67 60 77 73C86 85 103 84 104 68C105 55 94 49 82 56L46 82C33 91 24 88 24 76Z"
+            stroke="url(#afRibbonMain)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Crossing ribbon highlight -->
+      <path d="M35 83L79 52C89 46 102 52 103 65"
+            stroke="url(#afRibbonSub)" stroke-width="7.5" stroke-linecap="round" opacity="0.92" />
+    </svg>
+  </template>
+
+  <!-- Header (Mobile 1-line CTA guaranteed) -->
   <header class="sticky top-0 z-40 bg-[#0C1E54]/95 backdrop-blur border-b border-white/10 text-white">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-9 h-9 rounded-xl bg-[#071233] border border-cyan-300/35 flex items-center justify-center shadow-sm">
-          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="afLogoHeader" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#06B6D4" />
-                <stop offset="55%" stop-color="#6366F1" />
-                <stop offset="100%" stop-color="#7C3AED" />
-              </linearGradient>
-            </defs>
-            <path d="M14 44C14 26 24 14 31 14C37 14 39 28 45 34C50 39 54 36 54 30C54 24 48 22 42 27L22 45C17 49 14 48 14 44Z"
-                  stroke="url(#afLogoHeader)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M22 45C29 48 36 42 42 35" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-          </svg>
-        </span>
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="#top" class="flex items-center gap-2 min-w-0 shrink-0">
+        <span class="af-mark w-9 h-9 rounded-xl overflow-hidden shrink-0 shadow"></span>
         <div class="leading-tight">
-          <div class="font-extrabold tracking-wide text-sm sm:text-base">AUGUST FLOW</div>
-          <div class="text-[10px] text-cyan-200/85 tracking-wider">ENTERPRISE APP SOLUTIONS</div>
+          <div class="font-extrabold tracking-wide text-xs sm:text-base whitespace-nowrap">AUGUST FLOW</div>
+          <div class="hidden sm:block text-[10px] text-cyan-200/85 tracking-wider">ENTERPRISE APP SOLUTIONS</div>
         </div>
       </a>
 
       <nav class="hidden md:flex items-center gap-6 text-sm text-slate-200">
-        <a href="#solutions" id="nav-solutions" class="hover:text-cyan-300 transition">Solutions</a>
-        <a href="#apps" id="nav-apps" class="hover:text-cyan-300 transition">Apps</a>
-        <a href="#ownership" id="nav-ownership" class="hover:text-cyan-300 transition">Ownership</a>
-        <a href="#contact" id="nav-contact" class="hover:text-cyan-300 transition">Contact</a>
+        <a href="#solutions" id="nav-solutions" class="hover:text-cyan-300 transition whitespace-nowrap">Solutions</a>
+        <a href="#apps" id="nav-apps" class="hover:text-cyan-300 transition whitespace-nowrap">Apps</a>
+        <a href="#ownership" id="nav-ownership" class="hover:text-cyan-300 transition whitespace-nowrap">Ownership</a>
+        <a href="#contact" id="nav-contact" class="hover:text-cyan-300 transition whitespace-nowrap">Contact</a>
       </nav>
 
-      <div class="flex items-center gap-2.5">
-        <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
-          <button type="button" id="btn-en" onclick="setLang('en')" class="px-2.5 py-1 rounded-md bg-white text-[#0C1E54]">EN</button>
-          <button type="button" id="btn-my" onclick="setLang('my')" class="px-2.5 py-1 rounded-md text-slate-200 hover:text-white">မြန်မာ</button>
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px] sm:text-xs font-semibold">
+          <button type="button" id="btn-en" onclick="setLang('en')" class="px-2 py-1 rounded-md bg-white text-[#0C1E54] whitespace-nowrap">EN</button>
+          <button type="button" id="btn-my" onclick="setLang('my')" class="px-2 py-1 rounded-md text-slate-200 hover:text-white whitespace-nowrap">မြန်မာ</button>
         </div>
-        <a id="header-cta" href="#contact" class="brand-gradient text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow hover:opacity-95 transition">
-          Book a Demo
+        <a id="header-cta" href="#contact" class="brand-gradient text-white text-[11px] sm:text-sm font-semibold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg shadow hover:opacity-95 transition whitespace-nowrap shrink-0">
+          Book Demo
         </a>
       </div>
     </div>
   </header>
 
   <!-- Hero -->
-  <section id="top" class="hero-surface text-white py-16 sm:py-24">
+  <section id="top" class="hero-surface text-white py-14 sm:py-24 overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-5">
-        <span id="hero-badge" class="inline-block text-xs font-bold tracking-wider uppercase px-3 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-300/30 text-cyan-200">
-          ENTERPRISE APP SOLUTIONS
+      <div class="lg:col-span-6 space-y-5">
+        <span id="hero-badge" class="inline-block text-[11px] sm:text-xs font-bold tracking-wider uppercase px-3 py-1.5 rounded-full bg-indigo-500/25 border border-indigo-300/30 text-cyan-200">
+          ENTERPRISE APP SOLUTIONS • ZERO SERVER COST
         </span>
         <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
-          Smart Enterprise App Solutions
+          Your Workspace in Your Hands
         </h1>
         <p id="hero-sub" class="text-slate-200/90 text-base sm:text-lg max-w-2xl leading-relaxed">
-          Automate your operations, finances, and workforce with custom White-Label software.
+          Smart Enterprise App Solutions &amp; Personal PWAs.
         </p>
         <div class="flex flex-wrap gap-3 pt-1">
-          <a id="cta-primary" href="#contact" class="brand-gradient px-6 py-3 rounded-xl font-semibold text-sm sm:text-base shadow-lg hover:opacity-95 transition">
-            Book a Demo
+          <a id="cta-primary" href="#contact" class="brand-gradient px-6 py-3 rounded-xl font-semibold text-sm sm:text-base shadow-lg hover:opacity-95 transition whitespace-nowrap">
+            Book Demo
           </a>
-          <a id="cta-secondary" href="#apps" class="px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-white/10 hover:bg-white/15 border border-white/15 transition">
+          <a id="cta-secondary" href="#apps" class="px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-white/10 hover:bg-white/15 border border-white/15 transition whitespace-nowrap">
             Explore Apps
           </a>
         </div>
@@ -103,26 +127,59 @@
         </div>
       </div>
 
-      <div class="lg:col-span-5">
-        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur p-5 sm:p-6 shadow-2xl space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-200">Architecture Preview</span>
-            <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Cloudflare + Drive</span>
+      <!-- 3D Exploded Multi-Device Sync Showcase -->
+      <div class="lg:col-span-6 relative">
+        <div class="stack-card rounded-3xl bg-white/10 border border-white/15 backdrop-blur p-4 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-200">3D Multi-Device Sync</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Phone • Tablet • PC</span>
           </div>
-          <div class="grid grid-cols-2 gap-3 text-left">
-            <div class="rounded-xl bg-[#09163C]/80 p-3.5 border border-white/10">
-              <div class="text-xs text-slate-300">White-Label</div>
-              <div class="text-lg font-bold text-white mt-0.5">RBAC &amp; PIN</div>
+
+          <!-- Exploded Device Layers -->
+          <div class="grid grid-cols-12 gap-3 items-end">
+            <!-- PC Layer -->
+            <div class="col-span-7 rounded-2xl bg-[#071233]/90 border border-cyan-300/25 p-3.5 shadow-xl">
+              <div class="flex items-center justify-between text-[10px] text-cyan-200 mb-2">
+                <span>PC / Desktop</span>
+                <span>Drive Sync</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-lg bg-white/10 p-2">
+                  <div class="text-[9px] text-slate-300">Total Assets</div>
+                  <div class="text-xs font-bold text-white">MMK • USD • Gold</div>
+                </div>
+                <div class="rounded-lg bg-indigo-500/30 p-2">
+                  <div class="text-[9px] text-cyan-100">Roles</div>
+                  <div class="text-xs font-bold text-white">Admin / Member</div>
+                </div>
+              </div>
             </div>
-            <div class="rounded-xl bg-[#09163C]/80 p-3.5 border border-white/10">
-              <div class="text-xs text-slate-300">PWA Sync</div>
-              <div class="text-lg font-bold text-cyan-300 mt-0.5">Offline-First</div>
+
+            <!-- Tablet Layer -->
+            <div class="col-span-3 rounded-2xl bg-[#0E2464]/95 border border-indigo-300/30 p-3 shadow-xl -translate-y-3">
+              <div class="text-[9px] text-cyan-200 font-semibold">Tablet</div>
+              <div class="mt-2 space-y-1.5">
+                <div class="h-2 rounded bg-cyan-400/70 w-full"></div>
+                <div class="h-2 rounded bg-white/25 w-4/5"></div>
+                <div class="text-[9px] text-emerald-300 pt-1">OCR Ready</div>
+              </div>
+            </div>
+
+            <!-- Phone Layer -->
+            <div class="col-span-2 rounded-2xl bg-[#050C24] border border-violet-300/40 p-2.5 shadow-2xl -translate-y-6">
+              <div class="text-[9px] text-violet-200 font-bold">Phone</div>
+              <div class="mt-2 rounded-md brand-gradient h-10 flex items-center justify-center text-[9px] font-bold">
+                Eain
+              </div>
             </div>
           </div>
-          <div class="rounded-xl bg-gradient-to-r from-[#1D4ED8]/40 to-[#7C3AED]/40 p-4 border border-white/15">
-            <div class="text-xs text-slate-200">Featured Personal Suite</div>
-            <div class="text-base font-bold mt-0.5">Eain &bull; eain.augustflow.app</div>
-            <div class="text-xs text-cyan-100/90 mt-1">Family Vault, Gold Average &amp; Multi-Device Sync</div>
+
+          <div class="rounded-xl bg-gradient-to-r from-[#1D4ED8]/45 to-[#7C3AED]/45 p-3.5 border border-white/15 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-white">Exploded Vault &amp; Telegram Bot Activation</div>
+              <div class="text-[11px] text-cyan-100/90">Client-owned Google Drive • No in-app gateway lock-in</div>
+            </div>
+            <span class="af-mark w-8 h-8 rounded-lg overflow-hidden shrink-0"></span>
           </div>
         </div>
       </div>
@@ -157,7 +214,7 @@
       <h2 id="ownership-title" class="text-2xl sm:text-4xl font-extrabold text-[#0C1E54]">100% Data Ownership</h2>
       <p id="ownership-sub" class="text-slate-600 mt-2 mb-10">Your data stays in your complete control.</p>
       <div class="grid sm:grid-cols-3 gap-4 items-center">
-        <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 font-semibold text-[#0C1E54]" id="step-1">Your Team</div>
+        <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 font-semibold text-[#0C1E54]" id="step-1">Phone • Tablet • PC</div>
         <div class="rounded-2xl brand-gradient p-6 font-bold text-white shadow-lg" id="step-2">August Flow Engine</div>
         <div class="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 font-semibold text-[#0C1E54]" id="step-3">Your Google Drive</div>
       </div>
@@ -175,20 +232,7 @@
 
       <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-300">
         <div class="flex items-center gap-3">
-          <span class="w-7 h-7 rounded-md bg-[#071233] border border-cyan-300/35 flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 64 64" class="w-5 h-5" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="afLogoFooter" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#06B6D4" />
-                  <stop offset="55%" stop-color="#6366F1" />
-                  <stop offset="100%" stop-color="#7C3AED" />
-                </linearGradient>
-              </defs>
-              <path d="M14 44C14 26 24 14 31 14C37 14 39 28 45 34C50 39 54 36 54 30C54 24 48 22 42 27L22 45C17 49 14 48 14 44Z"
-                    stroke="url(#afLogoFooter)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M22 45C29 48 36 42 42 35" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-            </svg>
-          </span>
+          <span class="af-mark w-8 h-8 rounded-lg overflow-hidden shrink-0"></span>
           <span id="rights-text">&copy; August Flow. All rights reserved.</span>
         </div>
         <div id="social-links" class="flex flex-wrap items-center gap-4"></div>
@@ -199,6 +243,25 @@
   <script>
     const CFG = window.AUGUST_FLOW_CONFIG || {};
     let currentLang = "en";
+
+    function mountBrandMarks() {
+      const tpl = document.getElementById("af-mark-template");
+      if (!tpl) return;
+      document.querySelectorAll(".af-mark").forEach((el, idx) => {
+        const clone = tpl.content.cloneNode(true);
+        clone.querySelectorAll("linearGradient").forEach((grad, gIdx) => {
+          const oldId = grad.id;
+          const newId = `${oldId}_${idx}_${gIdx}`;
+          grad.id = newId;
+          clone.querySelectorAll(`[fill="url(#${oldId})"], [stroke="url(#${oldId})"]`).forEach(node => {
+            if (node.getAttribute("fill") === `url(#${oldId})`) node.setAttribute("fill", `url(#${newId})`);
+            if (node.getAttribute("stroke") === `url(#${oldId})`) node.setAttribute("stroke", `url(#${newId})`);
+          });
+        });
+        el.innerHTML = "";
+        el.appendChild(clone);
+      });
+    }
 
     function setLang(lang) {
       currentLang = lang;
@@ -211,11 +274,11 @@
       const btnEn = document.getElementById("btn-en");
       const btnMy = document.getElementById("btn-my");
       if (lang === "en") {
-        btnEn.className = "px-2.5 py-1 rounded-md bg-white text-[#0C1E54]";
-        btnMy.className = "px-2.5 py-1 rounded-md text-slate-200 hover:text-white";
+        btnEn.className = "px-2 py-1 rounded-md bg-white text-[#0C1E54] whitespace-nowrap";
+        btnMy.className = "px-2 py-1 rounded-md text-slate-200 hover:text-white whitespace-nowrap";
       } else {
-        btnMy.className = "px-2.5 py-1 rounded-md bg-white text-[#0C1E54]";
-        btnEn.className = "px-2.5 py-1 rounded-md text-slate-200 hover:text-white";
+        btnMy.className = "px-2 py-1 rounded-md bg-white text-[#0C1E54] whitespace-nowrap";
+        btnEn.className = "px-2 py-1 rounded-md text-slate-200 hover:text-white whitespace-nowrap";
       }
 
       document.getElementById("nav-solutions").textContent = t.nav.solutions;
@@ -274,18 +337,20 @@
       const btns = [
         c.phone ? `<a href="tel:${c.phone}" class="brand-gradient px-5 py-2.5 rounded-xl font-semibold text-sm">${t.callBtn}: ${c.phone}</a>` : "",
         c.email ? `<a href="mailto:${c.email}" class="bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-2.5 rounded-xl font-semibold text-sm">${t.emailBtn}: ${c.email}</a>` : "",
+        c.tiktokUrl ? `<a href="${c.tiktokUrl}" target="_blank" rel="noopener" class="bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-2.5 rounded-xl font-semibold text-sm">${t.tiktokBtn}</a>` : "",
         c.telegramUrl ? `<a href="${c.telegramUrl}" target="_blank" rel="noopener" class="bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-2.5 rounded-xl font-semibold text-sm">Telegram</a>` : ""
       ].filter(Boolean).join("");
       document.getElementById("contact-buttons").innerHTML = btns;
 
       const socials = [
-        c.facebookUrl ? `<a href="${c.facebookUrl}" target="_blank" rel="noopener" class="hover:text-cyan-300">Facebook</a>` : "",
         c.tiktokUrl ? `<a href="${c.tiktokUrl}" target="_blank" rel="noopener" class="hover:text-cyan-300">TikTok</a>` : "",
+        c.facebookUrl ? `<a href="${c.facebookUrl}" target="_blank" rel="noopener" class="hover:text-cyan-300">Facebook</a>` : "",
         c.email ? `<a href="mailto:${c.email}" class="hover:text-cyan-300">${c.email}</a>` : ""
       ].filter(Boolean).join("");
       document.getElementById("social-links").innerHTML = socials;
     }
 
+    mountBrandMarks();
     setLang("en");
   </script>
 </body>
