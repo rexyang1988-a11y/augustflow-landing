@@ -2,24 +2,24 @@ window.AUGUST_FLOW_CONFIG = {
   brand: {
     name: "AUGUST FLOW",
     domain: "augustflow.app",
-    logoSrc: "assets/augustflow-logo.png", // ပို့ပေးထားတဲ့ Logo ပုံကို assets/ ထဲထည့်ပါ
+    logoSrc: "assets/augustflow-logo.png",
     appIconSrc: "assets/augustflow-icon.png"
   },
   contact: {
     phone: "+959670090001",
     viberUrl: "viber://chat?number=%2B959670090001",
-    telegramUrl: "", // နောက်မှ ထည့်ရန်
+    telegramUrl: "",
     email: "contact@augustflow.app",
-    facebookUrl: "", // နောက်မှ ထည့်ရန်
-    tiktokUrl: ""    // နောက်မှ ထည့်ရန်
+    facebookUrl: "",
+    tiktokUrl: "https://www.tiktok.com/@augustflow.app"
   },
   i18n: {
     en: {
       nav: { solutions: "Solutions", apps: "Apps", ownership: "Ownership", contact: "Contact" },
-      badge: "ENTERPRISE APP SOLUTIONS",
-      heroTitle: "Smart Enterprise App Solutions",
-      heroSub: "Automate your operations, finances, and workforce with custom White-Label software and personal PWAs.",
-      ctaPrimary: "Book a Demo",
+      badge: "ENTERPRISE APP SOLUTIONS • ZERO SERVER COST",
+      heroTitle: "Your Workspace in Your Hands",
+      heroSub: "Smart Enterprise App Solutions & Personal PWAs. Automate operations, finances, and workforce across phone, tablet, and PC with 100% client-owned data sync.",
+      ctaPrimary: "Book Demo",
       ctaSecondary: "Explore Apps",
       trust1: "100% Data Ownership",
       trust2: "Zero Server Cost",
@@ -27,9 +27,9 @@ window.AUGUST_FLOW_CONFIG = {
       pillarsSub: "All-in-One Operations, Finance & Modular PWA Architecture",
       pillars: [
         { title: "AI Expense Automation", desc: "Instant voucher parsing, offline OCR & smart ledger entries." },
-        { title: "Role-Based Control", desc: "4-Level granular RBAC permissions & PIN protection." },
-        { title: "Asset Management", desc: "Fleet, machinery, property records & maintenance alerts." },
-        { title: "White-Label Branding", desc: "Your logo, brand colors & custom subdomain." }
+        { title: "Role-Based Control", desc: "Admin & Member roles, permissions, PIN protection & lost-phone revoke." },
+        { title: "Asset Management", desc: "Total assets grouped by MMK, USD & Kyat/Pae/Yway gold average." },
+        { title: "White-Label Branding", desc: "Your logo, brand colors, custom subdomain & Telegram Bot activation." }
       ],
       appsTitle: "Apps & Solutions Suite",
       appsSub: "Enterprise portals and personal PWAs — modularly expandable.",
@@ -61,21 +61,22 @@ window.AUGUST_FLOW_CONFIG = {
       ],
       ownershipTitle: "100% Data Ownership",
       ownershipSub: "Your data stays in your complete control — no recurring third-party lock-in.",
-      step1: "Your Team / Family",
+      step1: "Phone • Tablet • PC",
       step2: "August Flow Engine",
       step3: "Your Google Drive",
       ctaTitle: "Ready to Scale Your Business?",
       ctaSub: "Launch your custom white-label app or personal PWA with zero monthly server overhead.",
-      contactSales: "Contact Sales",
+      contactSales: "Book Demo",
       callBtn: "Call / Viber",
       emailBtn: "Email Us",
+      tiktokBtn: "TikTok",
       rights: "© August Flow. All rights reserved."
     },
     my: {
       nav: { solutions: "ဝန်ဆောင်မှုများ", apps: "App များ", ownership: "Data ပိုင်ဆိုင်မှု", contact: "ဆက်သွယ်ရန်" },
-      badge: "ENTERPRISE APP SOLUTIONS",
-      heroTitle: "လုပ်ငန်းသုံးနှင့် မိသားစုသုံး App ဝန်ဆောင်မှုများ",
-      heroSub: "လုပ်ငန်းစဉ်များ၊ ငွေစာရင်းနှင့် ဝန်ထမ်းစီမံခန့်ခွဲမှုကို White-Label စနစ်၊ PWA များဖြင့် စနစ်တကျ တည်ဆောက်ပါ။",
+      badge: "ENTERPRISE APP SOLUTIONS • SERVER စရိတ် $0",
+      heroTitle: "သင့်လက်ထဲက လုပ်ငန်းခွင် — Your Workspace in Your Hands",
+      heroSub: "ဖုန်း၊ Tablet နဲ့ PC တွေမှာ ချိတ်ဆက်သုံးနိုင်တဲ့ White-Label Software နဲ့ Personal PWA များ။ Data ကို ကိုယ်ပိုင် Drive ထဲမှာပဲ ထိန်းသိမ်းပါ။",
       ctaPrimary: "Demo ကြည့်မယ်",
       ctaSecondary: "App များကြည့်မယ်",
       trust1: "100% Data ပိုင်ဆိုင်မှု",
@@ -84,9 +85,9 @@ window.AUGUST_FLOW_CONFIG = {
       pillarsSub: "Operations, Finance နဲ့ Modular PWA Architecture တစ်နေရာတည်း",
       pillars: [
         { title: "AI Expense Automation", desc: "ဘောင်ချာဖတ်စနစ်၊ Offline OCR နှင့် စမတ်စာရင်းသွင်းမှု။" },
-        { title: "Role-Based Control", desc: "4-Level RBAC ခွင့်ပြုချက်များနှင့် PIN လုံခြုံရေး။" },
-        { title: "Asset Management", desc: "ယာဉ်/စက်ပစ္စည်း၊ ပိုင်ဆိုင်မှုမှတ်တမ်းနှင့် သက်တမ်းသတိပေးချက်။" },
-        { title: "White-Label Branding", desc: "ကိုယ်ပိုင် Logo၊ အရောင်နှင့် Subdomain ဖြင့် အသုံးပြုနိုင်မှု။" }
+        { title: "Role-Based Control", desc: "Admin / Member Role၊ Permission၊ PIN နှင့် ဖုန်းပျောက် Revoke။" },
+        { title: "Asset Management", desc: "MMK၊ USD နဲ့ ရွှေ (ကျပ်/ပဲ/ရွေး) Average ကို Unit အလိုက် ပေါင်းပြမှု။" },
+        { title: "White-Label Branding", desc: "ကိုယ်ပိုင် Logo၊ Subdomain နှင့် Telegram Bot Payment Activation။" }
       ],
       appsTitle: "App စာရင်းနှင့် ဝန်ဆောင်မှုများ",
       appsSub: "Enterprise Portal များနှင့် Personal App များကို နောင်တွင် အလွယ်တကူ ထပ်တိုးနိုင်ပါသည်။",
@@ -118,14 +119,15 @@ window.AUGUST_FLOW_CONFIG = {
       ],
       ownershipTitle: "100% Data ပိုင်ဆိုင်မှု",
       ownershipSub: "Data များကို သင့်ထိန်းချုပ်မှုအောက်တွင်သာ ထားရှိပြီး လစဉ် Server ဝန်ထုပ်မရှိပါ။",
-      step1: "သင့်အဖွဲ့ / မိသားစု",
+      step1: "ဖုန်း • Tablet • PC",
       step2: "August Flow Engine",
       step3: "သင့် Google Drive",
       ctaTitle: "သင့်လုပ်ငန်းကို နောက်တစ်ဆင့် မြှင့်တင်မလား?",
       ctaSub: "Custom White-Label App သို့မဟုတ် Personal PWA ကို လစဉ် Server ဖိုးမပါဘဲ စတင်အသုံးပြုပါ။",
-      contactSales: "ဆက်သွယ်ရန်",
+      contactSales: "Demo ကြည့်မယ်",
       callBtn: "ဖုန်း / Viber",
       emailBtn: "Email ပို့ရန်",
+      tiktokBtn: "TikTok",
       rights: "© August Flow. မူပိုင်ခွင့်အားလုံးရှိသည်။"
     }
   }
