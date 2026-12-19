@@ -1,5 +1,5 @@
 (function () {
-  const WORKER_URL = "https://augustflow-ai-bot.YOUR-SUBDOMAIN.workers.dev/web-chat";
+  const WORKER_URL = "https://augustflow-ai-bot.rexyang1988.workers.dev/web-chat";
 
   const style = document.createElement("style");
   style.textContent = `
