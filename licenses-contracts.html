@@ -3,228 +3,678 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>August Flow — License & Digital Contract Manager</title>
+  <title>August Flow — Level 3 License & Digital Contract Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./config.js"></script>
   <script src="./augustflow-client.js"></script>
   <style>
-    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
-    .badge { padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; }
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .badge { padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em; display: inline-flex; align-items: center; gap: 0.25rem; }
     .badge-TRIAL { background: #dbeafe; color: #1d4ed8; }
     .badge-ACTIVE { background: #dcfce7; color: #15803d; }
     .badge-GRACE { background: #fef3c7; color: #b45309; }
     .badge-EXPIRED { background: #fee2e2; color: #b91c1c; }
     .badge-SUSPENDED { background: #e5e7eb; color: #374151; }
-    .badge-SIGNED { background: #dcfce7; color: #166534; }
+    .badge-SIGNED, .badge-SIGNED_LOCKED { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .badge-DRAFT, .badge-PENDING { background: #f3e8ff; color: #6b21a8; }
-    canvas#sigCanvas { touch-action: none; cursor: crosshair; }
+    canvas.sig-canvas { touch-action: none; cursor: crosshair; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .print-container { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
-  <!-- Top Header -->
-  <header class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow">
-    <div>
-      <h1 class="text-lg font-bold tracking-tight">August Flow — License & Contract Portal</h1>
-      <p class="text-xs text-slate-400">Google Sheets Backed · Date Format: DD-MM-YYYY · Currency: Ks</p>
-    </div>
-    <div class="flex items-center gap-2">
-      <input id="sessionTokenInput" type="password" placeholder="Admin Session Token"
-        class="bg-slate-800 border border-slate-700 text-xs rounded px-3 py-2 text-white w-48 focus:outline-none focus:border-blue-500" />
-      <button onclick="saveTokenAndReload()" class="bg-blue-600 hover:bg-blue-500 text-xs font-semibold px-3 py-2 rounded">
-        Connect
-      </button>
-      <button onclick="openLicenseModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold px-3 py-2 rounded">
-        + New / Trial License
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Tabs -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-    <div class="flex items-center justify-between border-b border-slate-200 mb-6">
-      <div class="flex gap-6">
-        <button id="tabBtnLicenses" onclick="switchTab('licenses')"
-          class="pb-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600">
-          Client Licenses
-        </button>
-        <button id="tabBtnContracts" onclick="switchTab('contracts')"
-          class="pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-          Digital Contracts & Signing
-        </button>
-      </div>
-      <div id="toastBanner" class="hidden text-xs font-medium px-3 py-1.5 rounded bg-slate-800 text-white"></div>
-    </div>
-
-    <!-- ==================== TAB 1: LICENSES ==================== -->
-    <section id="tabLicenses">
-      <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div class="flex flex-wrap gap-2">
-          <input id="licenseSearch" oninput="renderLicenseTable()" type="text"
-            placeholder="Search client ID, name, or app..."
-            class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white w-64" />
-          <select id="statusFilter" onchange="renderLicenseTable()"
-            class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="ALL">All Statuses</option>
-            <option value="TRIAL">TRIAL</option>
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="GRACE">GRACE</option>
-            <option value="EXPIRED">EXPIRED</option>
-            <option value="SUSPENDED">SUSPENDED</option>
-          </select>
+  <!-- ==================== VIEW 1: ADMIN LOCK SCREEN ==================== -->
+  <div id="adminLockView" class="hidden min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-7 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 font-black text-lg">
+          AF
         </div>
-        <button onclick="loadDashboardData()" class="text-xs border border-slate-300 bg-white hover:bg-slate-100 px-3 py-2 rounded-lg font-medium">
-          ↻ Refresh Data
-        </button>
-      </div>
-
-      <!-- License Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
-              <th class="py-3 px-4">Client / App</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4">Period (DD-MM-YYYY)</th>
-              <th class="py-3 px-4">Days Left</th>
-              <th class="py-3 px-4">Grace / Alerts</th>
-              <th class="py-3 px-4">Contract / Paid</th>
-              <th class="py-3 px-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="licenseTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: DIGITAL CONTRACTS ==================== -->
-    <section id="tabContracts" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Contract Builder Form -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <h2 class="font-bold text-base text-slate-900">Digital Contract Builder</h2>
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Contract ID</label>
-              <input id="c_contract_id" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="AF-CTR-2026-001" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Client ID</label>
-              <input id="c_client_id" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="MSQUARE-001" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Client Name</label>
-              <input id="c_client_name" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="M-SQUARE Construction" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">App Code</label>
-              <input id="c_app_code" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="msquare-app" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Start Date</label>
-              <input id="c_start_date" type="date" onchange="updateContractPreview()" class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Expiry Date</label>
-              <input id="c_expiry_date" type="date" onchange="updateContractPreview()" class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Service Fee (Ks)</label>
-              <input id="c_fee_ks" type="number" min="0" oninput="updateContractPreview()" class="w-full border rounded-lg px-3 py-2" placeholder="1200000" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Grace Period (Days)</label>
-              <input id="c_grace_days" type="number" min="0" value="7" oninput="updateContractPreview()" class="w-full border rounded-lg px-3 py-2" />
-            </div>
-          </div>
-
-          <div class="text-sm">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Scope of Work / Deliverables</label>
-            <textarea id="c_scope" rows="3" oninput="updateContractPreview()"
-              class="w-full border rounded-lg px-3 py-2"
-              placeholder="White-label Construction Ops Web App, Google Sheets Backend, 3-Tier Telegram Alerts..."></textarea>
-          </div>
-
-          <div class="text-sm">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Renewal & Grace Terms</label>
-            <textarea id="c_renewal_terms" rows="2" oninput="updateContractPreview()"
-              class="w-full border rounded-lg px-3 py-2">Annual renewal due on expiry date. A grace period applies before automated access lock. All data remains client-owned in Google Drive/Sheets.</textarea>
-          </div>
-
-          <div class="flex gap-2 pt-2">
-            <button onclick="submitCreateContract()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg">
-              Save & Publish Contract
-            </button>
-            <button onclick="openSigningModalFromBuilder()" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-4 py-2.5 rounded-lg">
-              Sign Now (In-Dashboard)
-            </button>
-          </div>
+        <div>
+          <h1 class="text-white font-bold text-lg tracking-tight">August Flow Portal</h1>
+          <p class="text-xs text-slate-400">Level 3 Central License &amp; Contract System</p>
         </div>
+      </div>
 
-        <!-- Live Contract Preview & SHA-256 -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+      <div id="prefillLockNotice" class="hidden bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs rounded-xl p-3">
+        Pre-fill client registration detected. Unlock with your Master Password to review and save.
+      </div>
+
+      <form id="adminLoginForm" onsubmit="handleAdminUnlock(event)" class="space-y-4">
+        <div>
+          <label for="masterPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Master Password
+          </label>
+          <input id="masterPasswordInput" type="password" required autocomplete="current-password"
+            placeholder="Enter Admin Master Password"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <p id="lockErrorMsg" class="hidden text-xs text-red-400 font-medium"></p>
+        <button id="unlockBtn" type="submit"
+          class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-3 rounded-xl transition">
+          Unlock Admin Portal
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Protected by Apps Script Properties</span>
+        <span>DD-MM-YYYY · Ks</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 2: CLIENT-ONLY CONTRACT VIEW (?sign=...&t=...) ==================== -->
+  <div id="clientContractView" class="hidden min-h-screen bg-slate-100 py-6 px-3 sm:px-6">
+    <!-- Loading State -->
+    <div id="clientLoadingBox" class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center space-y-3">
+      <div class="inline-block w-8 h-8 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+      <p class="text-sm font-semibold text-slate-700">Verifying secure contract link...</p>
+      <p class="text-xs text-slate-400">August Flow Digital Agreement System</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="clientErrorBox" class="hidden max-w-lg mx-auto bg-white rounded-2xl border border-red-200 shadow-sm p-8 text-center space-y-3">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 mx-auto flex items-center justify-center text-xl font-bold">!</div>
+      <h2 class="text-base font-bold text-slate-900">Unable to Open Contract</h2>
+      <p id="clientErrorText" class="text-xs text-slate-600 leading-relaxed"></p>
+      <p class="text-[11px] text-slate-400 pt-2">Please request a valid contract link from August Flow Support.</p>
+    </div>
+
+    <!-- Loaded Contract Document -->
+    <div id="clientDocumentBox" class="hidden max-w-4xl mx-auto space-y-4">
+      <!-- Top Action Bar (Hidden in Print) -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center font-black text-xs">AF</span>
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="font-bold text-base text-slate-900">Contract Preview</h2>
-              <span class="text-xs font-mono bg-slate-100 px-2 py-1 rounded text-slate-600">SHA-256 Verified</span>
+            <div class="text-xs font-bold tracking-wide">AUGUST FLOW DIGITAL AGREEMENT</div>
+            <div class="text-[11px] text-slate-400">Private Client View · Single Document Access</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cvTopStatusBadge"></span>
+          <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-lg border border-white/15">
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Formal Agreement Sheet -->
+      <article class="print-container bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-7">
+        <!-- Letterhead -->
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-amber-600 mb-1">August Flow Software Service Agreement</div>
+            <h1 class="text-2xl font-extrabold text-slate-950 tracking-tight">White-Label SaaS License Contract</h1>
+            <p class="text-xs text-slate-500 mt-1">Prepared by August Flow (augustflow.app) · Date Format: DD-MM-YYYY · Currency: Ks</p>
+          </div>
+          <div class="text-left sm:text-right space-y-1">
+            <div class="text-xs text-slate-500">Contract Reference</div>
+            <div id="cvContractId" class="font-mono font-bold text-sm text-slate-950"></div>
+            <div id="cvStatusPill" class="pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Parties & License Summary Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm avoid-break">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Client Organization</div>
+            <div id="cvClientName" class="font-bold text-base text-slate-950"></div>
+            <div class="text-xs text-slate-600">Client ID: <span id="cvClientId" class="font-mono font-semibold text-slate-800"></span></div>
+            <div class="text-xs text-slate-600">Industry: <span id="cvCategory" class="font-semibold text-slate-800"></span></div>
+            <div class="text-xs text-slate-600">Application: <span id="cvAppCode" class="font-mono font-semibold text-slate-800"></span></div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">License Term &amp; Grace Policy</div>
+            <div class="text-xs text-slate-600">Effective Start Date: <strong id="cvStartDate" class="font-mono text-slate-900"></strong></div>
+            <div class="text-xs text-slate-600">License Expiry Date: <strong id="cvExpiryDate" class="font-mono text-slate-900"></strong></div>
+            <div class="text-xs text-slate-600">Grace Period: <strong id="cvGraceDays" class="text-slate-900"></strong></div>
+            <div class="text-xs text-slate-600">Issued Date: <strong id="cvCreatedAt" class="font-mono text-slate-900"></strong></div>
+          </div>
+        </div>
+
+        <!-- Fee & Billing Schedule -->
+        <div class="avoid-break border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 py-3 text-xs font-bold uppercase tracking-wider">
+            Commercial Pricing &amp; Billing Schedule
+          </div>
+          <div class="p-5 space-y-3 text-sm">
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-600">Standard Monthly Subscription Fee</span>
+              <span id="cvMonthlyFee" class="font-semibold font-mono text-slate-900"></span>
             </div>
-            <pre id="contractPreviewText"
-              class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs whitespace-pre-wrap font-mono leading-relaxed text-slate-700 max-h-80 overflow-y-auto"></pre>
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <div>
+                <div class="text-slate-700 font-medium">Selected Billing Plan</div>
+                <div id="cvBillingPlanSub" class="text-xs text-emerald-700 font-medium"></div>
+              </div>
+              <span id="cvPlanAmount" class="font-semibold font-mono text-slate-900"></span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <div>
+                <div class="text-slate-700 font-medium">One-Time Setup &amp; Deployment Fee</div>
+                <div id="cvSetupNote" class="text-xs text-slate-500"></div>
+              </div>
+              <span id="cvSetupDisplay" class="font-semibold font-mono"></span>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-base font-bold text-slate-950">Total Contract Amount Payable</span>
+              <span id="cvTotalAmount" class="text-xl font-extrabold font-mono text-slate-950"></span>
+            </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-200">
-            <p class="text-xs font-semibold text-slate-600 mb-1">Contract SHA-256 Integrity Hash:</p>
-            <code id="contractHashDisplay" class="block text-[11px] font-mono bg-slate-900 text-emerald-400 p-2.5 rounded break-all">
-              Calculating...
-            </code>
+        </div>
+
+        <!-- Scope of Deliverables -->
+        <div class="avoid-break space-y-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Scope of Deliverables &amp; System Coverage</h2>
+          <div id="cvScope" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
+        </div>
+
+        <!-- HIGHLIGHTED KEY TERMS & CONDITIONS (3 Mandatory Callout Boxes) -->
+        <div class="space-y-3 avoid-break">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Key Protection Clauses &amp; Terms (အဓိက အာမခံချက်နှင့် စည်းကမ်းချက်များ)</h2>
+
+          <!-- Box 1: 100% Client Data Ownership -->
+          <div class="rounded-xl border-l-4 border-emerald-600 bg-emerald-50/80 border border-emerald-200 p-4 space-y-1">
+            <div class="flex items-center gap-2 font-bold text-sm text-emerald-950">
+              <span>1. 100% Client Data Ownership (ဒေတာအားလုံး Client 100% ပိုင်ဆိုင်မှု)</span>
+            </div>
+            <p class="text-xs text-emerald-900 leading-relaxed">
+              Google Sheets စာရင်းဇယားများနှင့် Google Drive ထဲရှိ Voucher ပုံဖိုင်များ၊ စာရွက်စာတမ်းများအားလုံးကို Client မှ <strong>100% အပြည့်အဝ ပိုင်ဆိုင်</strong>ပါသည်။ August Flow သည် Client ၏ လုပ်ငန်းဒေတာများကို အခြားပြင်ပသို့ မျှဝေခြင်း သို့မဟုတ် ပိုင်ဆိုင်ခွင့် တောင်းဆိုခြင်း လုံးဝမပြုလုပ်ပါ။
+            </p>
           </div>
+
+          <!-- Box 2: App Ownership -->
+          <div class="rounded-xl border-l-4 border-blue-600 bg-blue-50/80 border border-blue-200 p-4 space-y-1">
+            <div class="flex items-center gap-2 font-bold text-sm text-blue-950">
+              <span>2. Software &amp; Brand Usage Rights (App ပိုင်ဆိုင်မှုနှင့် White-Label သုံးစွဲခွင့်)</span>
+            </div>
+            <p class="text-xs text-blue-900 leading-relaxed">
+              Software စနစ်နှင့် Source Code နည်းပညာအားလုံးကို <strong>August Flow</strong> မှ ပိုင်ဆိုင်ပြီး၊ License သက်တမ်းတစ်လျှောက်တွင် Client ၏ <strong>ကိုယ်ပိုင် Brand (Logo, Name, Custom Subdomain)</strong> ဖြင့် အပြည့်အဝ စိတ်ချလက်ချ သုံးစွဲခွင့် ရရှိမည်ဖြစ်ပါသည်။
+            </p>
+          </div>
+
+          <!-- Box 3: Renewal & Grace Period -->
+          <div class="rounded-xl border-l-4 border-amber-500 bg-amber-50/80 border border-amber-200 p-4 space-y-1">
+            <div class="flex items-center gap-2 font-bold text-sm text-amber-950">
+              <span>3. Renewal &amp; Grace Period Policy (သက်တမ်းတိုးခြင်းနှင့် Grace Period)</span>
+            </div>
+            <p id="cvGraceClauseText" class="text-xs text-amber-950 leading-relaxed">
+              License သက်တမ်းကုန်ဆုံးပြီး Grace Period ကျော်လွန်သည်အထိ သက်တမ်းမတိုးပါက App ဝင်ရောက်သုံးစွဲခွင့်ကို ယာယီပိတ်သိမ်း (Temporary Lock) မည်ဖြစ်သော်လည်း၊ Client ၏ Google Sheets နှင့် Google Drive ထဲရှိ Data များကို <strong>လုံးဝမဖျက်ဘဲ</strong> 100% ဘေးကင်းစွာ ဆက်လက်ထိန်းသိမ်းထားမည်ဖြစ်ပါသည်။
+            </p>
+          </div>
+
+          <div id="cvRenewalExtraBox" class="hidden text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 whitespace-pre-line"></div>
+        </div>
+
+        <!-- ELECTRONIC SIGNATURE SECTION (Interactive when PENDING, Locked Seal when SIGNED & LOCKED) -->
+        <div class="pt-4 border-t border-slate-200 avoid-break">
+          <!-- Unsigned Interactive Signing Form -->
+          <div id="cvSignFormSection" class="space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-950">Electronic Acceptance &amp; Signature</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                စာချုပ်ပါ အချက်အလက်များကို သဘောတူလက်ခံကြောင်း အောက်တွင် အမည်၊ ရာထူး ဖြည့်သွင်းပြီး ဖုန်း/Mouse ဖြင့် တိုက်ရိုက်လက်မှတ်ရေးထိုးပေးပါ။
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name (အမည်) *</label>
+                <input id="cv_signer_name" type="text" placeholder="U Aung Min Htike"
+                  class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Title / Position (ရာထူး) *</label>
+                <input id="cv_signer_role" type="text" placeholder="Managing Director"
+                  class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email / Phone (Optional)</label>
+                <input id="cv_signer_email" type="text" placeholder="contact@company.com"
+                  class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-slate-900" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-700">Electronic Signature Pad (လက်မှတ်ရေးထိုးရန်) *</label>
+                <button type="button" onclick="clearClientSigPad()" class="text-xs font-semibold text-slate-500 hover:text-red-600">
+                  Clear Pad
+                </button>
+              </div>
+              <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+                <canvas id="clientSigCanvas" width="600" height="170" class="sig-canvas w-full h-40 block"></canvas>
+              </div>
+              <p class="text-[11px] text-slate-400">Draw directly with finger, stylus, or mouse inside the box above.</p>
+            </div>
+
+            <label class="flex items-start gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 cursor-pointer text-xs text-slate-700">
+              <input id="cv_agree_checkbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-slate-900" />
+              <span>
+                I confirm that I am authorized to represent the client organization and agree to the pricing, 100% client data ownership, software ownership, and renewal/grace terms stated above. (အထက်ပါ စာချုပ်ပါအချက်အလက်အားလုံးကို ဖတ်ရှုနားလည်ပြီး သဘောတူလက်ခံပါသည်။)
+              </span>
+            </label>
+
+            <p id="cvSignError" class="hidden text-xs font-semibold text-red-600"></p>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="text-[11px] text-slate-400 font-mono">
+                Pre-Sign Hash: <span id="cvPreHash"></span>
+              </div>
+              <button id="cvSubmitSignBtn" onclick="submitClientSignature()"
+                class="w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-white font-bold text-sm px-7 py-3 rounded-xl shadow transition">
+                Sign &amp; Lock Agreement
+              </button>
+            </div>
+          </div>
+
+          <!-- Signed & Locked Verification Block -->
+          <div id="cvSignedLockedSection" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-lg">✓</div>
+                <div>
+                  <div class="text-sm font-extrabold text-emerald-950">SIGNED &amp; LOCKED</div>
+                  <div class="text-xs text-emerald-800">This digital contract has been electronically executed and cryptographically sealed.</div>
+                </div>
+              </div>
+              <button onclick="window.print()" class="no-print bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
+                Download / Print PDF
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Client Authorized Signatory</div>
+                <div id="cvRenderedSigBox" class="h-24 flex items-center justify-center bg-slate-50 border border-slate-100 rounded-lg p-2"></div>
+                <div class="text-sm font-bold text-slate-900" id="cvLockedSignerName"></div>
+                <div class="text-xs text-slate-600" id="cvLockedSignerRole"></div>
+                <div class="text-xs text-slate-500 font-mono">Signed Date: <strong id="cvLockedSignedAt" class="text-slate-800"></strong></div>
+              </div>
+              <div class="border border-slate-200 rounded-xl p-4 space-y-2 flex flex-col justify-between">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Service Provider</div>
+                  <div class="text-base font-extrabold text-slate-950 mt-2">August Flow</div>
+                  <div class="text-xs text-slate-600">Enterprise White-Label SaaS Platform</div>
+                  <div class="text-xs text-slate-500 mt-1">augustflow.app · Support: <span id="cvSupportContact"></span></div>
+                </div>
+                <div class="pt-3 border-t border-slate-100">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">SHA-256 Verification Hash</div>
+                  <code id="cvLockedHash" class="block text-[10px] font-mono bg-slate-900 text-emerald-400 p-2.5 rounded-lg break-all"></code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: ADMIN PORTAL (UNLOCKED ONLY) ==================== -->
+  <div id="adminPortalView" class="hidden min-h-screen">
+    <!-- Top Header -->
+    <header class="bg-slate-950 text-white px-4 sm:px-6 py-4 border-b border-slate-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center font-black text-sm">
+            AF
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">August Flow — Central License &amp; Contract Manager</h1>
+            <p class="text-[11px] text-slate-400">Level 3 Admin Portal · Date: DD-MM-YYYY · Currency: Ks</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openLicenseModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold px-3.5 py-2 rounded-lg">
+            + New Client License
+          </button>
+          <button onclick="loadDashboardData()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
+            ↻ Sync
+          </button>
+          <button onclick="lockAdminPortal()" class="bg-slate-900 hover:bg-red-950 border border-slate-700 hover:border-red-800 text-slate-300 hover:text-red-200 text-xs font-semibold px-3 py-2 rounded-lg">
+            Lock
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <!-- Prefill Banner (Shown when ?prefill= was parsed) -->
+      <div id="prefillAdminBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div>
+          <strong class="font-bold">Auto-Register Pre-fill Ready:</strong>
+          <span id="prefillSummaryText"></span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="applyPrefillToLicenseModal()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+            Open License Form
+          </button>
+          <button onclick="applyPrefillToContractBuilder()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3 py-1.5 rounded-lg">
+            Open Contract Builder
+          </button>
+          <button onclick="dismissPrefill()" class="text-amber-800 hover:text-amber-950 px-2 py-1.5 font-semibold">✕</button>
         </div>
       </div>
 
-      <!-- Existing Contracts Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-        <div class="px-5 py-3 border-b border-slate-200 font-bold text-sm">Client Contracts Ledger</div>
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
-              <th class="py-3 px-4">Contract ID</th>
-              <th class="py-3 px-4">Client / App</th>
-              <th class="py-3 px-4">Fee (Ks)</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4">Signer & Timestamp</th>
-              <th class="py-3 px-4">SHA-256 (Short)</th>
-              <th class="py-3 px-4 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody id="contractTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
+      <!-- Main Navigation Tabs & Toast -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
+        <div class="flex gap-6">
+          <button id="tabBtnLicenses" onclick="switchTab('licenses')"
+            class="pb-3 text-sm font-bold border-b-2 border-slate-950 text-slate-950">
+            Client Licenses <span id="totalClientCountBadge" class="ml-1 text-xs font-mono bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button id="tabBtnContracts" onclick="switchTab('contracts')"
+            class="pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-900">
+            Smart Contract Builder &amp; Ledger <span id="totalContractCountBadge" class="ml-1 text-xs font-mono bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+        <div id="toastBanner" class="hidden text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-slate-900 text-white mb-2"></div>
       </div>
-    </section>
-  </main>
 
-  <!-- ==================== MODAL 1: MANUAL TRIAL / CUSTOM DATE EDITOR ==================== -->
-  <div id="licenseModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4">
+      <!-- ==================== TAB 1: CLIENT LICENSES ==================== -->
+      <section id="tabLicenses" class="space-y-4">
+        <!-- Industry Category Tabs -->
+        <div id="industryTabBar" class="flex flex-wrap gap-2"></div>
+
+        <!-- Search & Status Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <input id="licenseSearch" oninput="renderLicenseTable()" type="text"
+              placeholder="Search client ID, name, app, or domain..."
+              class="border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white w-72 focus:outline-none focus:border-slate-900" />
+            <select id="statusFilter" onchange="renderLicenseTable()"
+              class="border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white focus:outline-none focus:border-slate-900">
+              <option value="ALL">All Statuses</option>
+              <option value="TRIAL">TRIAL</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="GRACE">GRACE</option>
+              <option value="EXPIRED">EXPIRED</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+          </div>
+          <div id="licenseFilterSummary" class="text-xs text-slate-500 font-medium"></div>
+        </div>
+
+        <!-- License Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-4">Client / App / Category</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Period (DD-MM-YYYY)</th>
+                <th class="py-3.5 px-4">Days Left</th>
+                <th class="py-3.5 px-4">Billing / Balance (Ks)</th>
+                <th class="py-3.5 px-4">Grace / Alerts</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="licenseTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SMART CONTRACT BUILDER & LEDGER ==================== -->
+      <section id="tabContracts" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Smart Dynamic Contract Builder -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-base text-slate-950">Smart Dynamic Contract Builder</h2>
+                <p class="text-xs text-slate-500">Select a client to auto-fill details, configure pricing, and generate a secure client-only link.</p>
+              </div>
+              <button type="button" onclick="resetContractBuilder()" class="text-xs font-semibold text-slate-500 hover:text-slate-900 border border-slate-200 px-3 py-1.5 rounded-lg">
+                Reset Form
+              </button>
+            </div>
+
+            <!-- Client Auto-Fill Dropdown -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Select Existing Client (Auto-Fill)</label>
+              <select id="c_client_select" onchange="handleClientSelectChange()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-slate-900">
+                <option value="">-- Choose a client from Licenses or enter manually below --</option>
+              </select>
+            </div>
+
+            <!-- Core Identifiers -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Contract ID *</label>
+                <div class="flex gap-1.5">
+                  <input id="c_contract_id" type="text" oninput="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="AF-CTR-2027-001" />
+                  <button type="button" onclick="generateNextContractId()" class="text-xs px-2.5 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg font-semibold">Auto</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Industry Category</label>
+                <select id="c_category" onchange="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                  <option value="Construction">Construction</option>
+                  <option value="Retail / Wholesale">Retail / Wholesale</option>
+                  <option value="F&B">F&amp;B</option>
+                  <option value="Hospitality">Hospitality</option>
+                  <option value="Manufacturing">Manufacturing</option>
+                  <option value="Services">Services</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Client ID *</label>
+                <input id="c_client_id" type="text" oninput="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="MSQUARE-001" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name *</label>
+                <input id="c_client_name" type="text" oninput="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="M-SQUARE Construction" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">App Code *</label>
+                <input id="c_app_code" type="text" oninput="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="msquare-app" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Grace Period (Days)</label>
+                <input id="c_grace_days" type="number" min="0" value="7" oninput="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+
+            <!-- Pricing Calculator Block -->
+            <div class="bg-slate-950 text-white rounded-xl p-4 space-y-3.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Dynamic Fee Calculator (Ks)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Monthly Fee (Ks) *</label>
+                  <input id="c_monthly_fee" type="number" min="0" step="10000" value="600000" oninput="recalcContractTotals()"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Billing Plan</label>
+                  <select id="c_billing_plan" onchange="handleBillingPlanChange()"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="10 Months - 2 Months Free">10 Months - 2 Months Free</option>
+                    <option value="12 Months - Full Year">12 Months - Full Year</option>
+                    <option value="Monthly">Monthly</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Setup Fee Amount (Ks)</label>
+                  <input id="c_setup_fee" type="number" min="0" step="50000" value="1500000" oninput="recalcContractTotals()"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Setup Fee Mode</label>
+                  <select id="c_setup_mode" onchange="recalcContractTotals()"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+                    <option value="WAIVED">Waived (FREE)</option>
+                    <option value="CHARGE">Charge</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Auto Total Summary -->
+              <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs text-slate-300 space-y-0.5">
+                  <div id="calcBreakdownLine1">Plan: 6,000,000 Ks</div>
+                  <div id="calcBreakdownLine2" class="text-emerald-400">Setup Fee: FREE (Waived 1,500,000 Ks)</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-slate-400 uppercase">Total Payable</div>
+                  <div id="c_total_display" class="text-xl font-extrabold font-mono text-amber-400">6,000,000 Ks</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dates & Scope -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
+                <input id="c_start_date" type="date" onchange="handleStartDateChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Expiry Date</label>
+                <input id="c_expiry_date" type="date" onchange="updateContractPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="text-sm">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Scope of Work / Deliverables</label>
+              <textarea id="c_scope" rows="3" oninput="updateContractPreview()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2"
+                placeholder="White-label Enterprise Operations Web App, Client Google Sheets & Drive Storage, Role-Based Access, Telegram Alerts..."></textarea>
+            </div>
+
+            <div class="text-sm">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Additional Renewal Notes (Optional)</label>
+              <textarea id="c_renewal_terms" rows="2" oninput="updateContractPreview()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2">Annual renewal is due on or before the expiry date. Highlighted Data Ownership, Software Ownership, and Grace Period protections apply automatically.</textarea>
+            </div>
+
+            <!-- Generated Client Link Output Box -->
+            <div id="generatedLinkBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-900">✓ Client-Only Contract Link Generated &amp; Copied</span>
+                <a id="generatedLinkOpen" href="#" target="_blank" rel="noopener" class="text-xs font-bold text-emerald-700 underline">Preview Link ↗</a>
+              </div>
+              <div class="flex gap-2">
+                <input id="generatedLinkInput" type="text" readonly class="w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-xs font-mono text-slate-800" />
+                <button type="button" onclick="copyTextValue(document.getElementById('generatedLinkInput').value, 'Client link copied!')"
+                  class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg whitespace-nowrap">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="generateContractBtn" onclick="submitCreateContractAndCopyLink()"
+                class="flex-1 bg-slate-950 hover:bg-slate-800 text-white text-sm font-bold px-5 py-3 rounded-xl shadow transition">
+                Generate &amp; Copy Client Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Contract & Highlighted T&C Preview -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-base text-slate-950">Live Contract Preview</h2>
+                <span class="text-[11px] font-mono bg-slate-100 px-2.5 py-1 rounded-full text-slate-600">SHA-256 Protected</span>
+              </div>
+
+              <!-- Highlighted T&C Mini Preview -->
+              <div class="space-y-1.5 text-[11px]">
+                <div class="bg-emerald-50 border-l-4 border-emerald-600 px-3 py-2 rounded-r-lg text-emerald-900">
+                  <strong>100% Client Data Ownership:</strong> Google Sheets &amp; Drive vouchers belong 100% to Client.
+                </div>
+                <div class="bg-blue-50 border-l-4 border-blue-600 px-3 py-2 rounded-r-lg text-blue-900">
+                  <strong>App Ownership:</strong> Software owned by August Flow; full white-label usage under active license.
+                </div>
+                <div class="bg-amber-50 border-l-4 border-amber-500 px-3 py-2 rounded-r-lg text-amber-950">
+                  <strong>Renewal &amp; Grace Period:</strong> Temporary app lock after grace period; Client Data is never deleted.
+                </div>
+              </div>
+
+              <pre id="contractPreviewText"
+                class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-[11px] whitespace-pre-wrap font-mono leading-relaxed text-slate-700 max-h-96 overflow-y-auto"></pre>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200">
+              <p class="text-[11px] font-semibold text-slate-500 mb-1">Pre-Sign SHA-256 Integrity Hash:</p>
+              <code id="contractHashDisplay" class="block text-[10px] font-mono bg-slate-950 text-emerald-400 p-2.5 rounded-lg break-all">
+                Calculating...
+              </code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Existing Contracts Ledger Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <span class="font-bold text-sm text-slate-950">Client Contracts Ledger</span>
+            <span class="text-xs text-slate-400">Signed contracts are permanently locked</span>
+          </div>
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/80 text-slate-600 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4">Contract ID</th>
+                <th class="py-3 px-4">Client / App</th>
+                <th class="py-3 px-4">Plan &amp; Total (Ks)</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Signer &amp; Date</th>
+                <th class="py-3 px-4">SHA-256</th>
+                <th class="py-3 px-4 text-right">Client Link</th>
+              </tr>
+            </thead>
+            <tbody id="contractTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: LICENSE EDITOR ==================== -->
+  <div id="licenseModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Manual Trial / Custom License Editor</h3>
-        <button onclick="closeModal('licenseModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        <h3 id="licenseModalTitle" class="font-bold text-base text-slate-950">Client License Editor</h3>
+        <button onclick="closeModal('licenseModal')" class="text-slate-400 hover:text-slate-800 text-2xl leading-none">&times;</button>
       </div>
-      <div class="grid grid-cols-2 gap-3 text-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Client ID *</label>
-          <input id="m_client_id" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="MSQUARE-001" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Client ID *</label>
+          <input id="m_client_id" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="MSQUARE-001" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Client Name *</label>
-          <input id="m_client_name" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="M-SQUARE" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name *</label>
+          <input id="m_client_name" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="M-SQUARE Construction" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">App Code *</label>
-          <input id="m_app_code" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="msquare-app" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">App Code *</label>
+          <input id="m_app_code" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="msquare-app" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
-          <select id="m_status" class="w-full border rounded-lg px-3 py-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Industry Category *</label>
+          <select id="m_category" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <option value="Construction">Construction</option>
+            <option value="Retail / Wholesale">Retail / Wholesale</option>
+            <option value="F&B">F&amp;B</option>
+            <option value="Hospitality">Hospitality</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Services">Services</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">App Subdomain / URL</label>
+          <input id="m_app_domain" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="msquare.augustflow.app" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+          <select id="m_status" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
             <option value="TRIAL">TRIAL</option>
             <option value="ACTIVE">ACTIVE</option>
             <option value="GRACE">GRACE</option>
@@ -233,29 +683,37 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Start Date</label>
-          <input id="m_start_date" type="date" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
+          <input id="m_start_date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Expiry Date</label>
-          <input id="m_expiry_date" type="date" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Expiry Date</label>
+          <input id="m_expiry_date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Grace Days</label>
-          <input id="m_grace_days" type="number" min="0" value="7" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Grace Days</label>
+          <input id="m_grace_days" type="number" min="0" value="7" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Alert Days CSV</label>
-          <input id="m_alert_days_csv" type="text" value="30,14,7,3,1" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Alert Days CSV</label>
+          <input id="m_alert_days_csv" type="text" value="30,14,7,3,1" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Total Contract (Ks)</label>
+          <input id="m_total_contract_ks" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="6000000" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Paid (Ks)</label>
+          <input id="m_amount_paid" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="0" />
         </div>
       </div>
       <div class="text-sm">
-        <label class="block text-xs font-medium text-slate-600 mb-1">Internal Notes</label>
-        <input id="m_notes" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="14-day pilot trial..." />
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Internal Notes</label>
+        <input id="m_notes" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="14-day pilot trial / deployment notes..." />
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('licenseModal')" class="px-4 py-2 text-sm border rounded-lg">Cancel</button>
-        <button onclick="submitUpsertLicense()" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg">
+        <button onclick="closeModal('licenseModal')" class="px-4 py-2 text-sm border border-slate-300 rounded-lg font-medium">Cancel</button>
+        <button id="saveLicenseBtn" onclick="submitUpsertLicense()" class="px-5 py-2 text-sm bg-slate-950 hover:bg-slate-800 text-white font-semibold rounded-lg">
           Save License
         </button>
       </div>
@@ -263,109 +721,61 @@
   </div>
 
   <!-- ==================== MODAL 2: PAYMENT ACTIVATION ==================== -->
-  <div id="paymentModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+  <div id="paymentModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Activate Paid License</h3>
-        <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        <h3 class="font-bold text-base text-slate-950">Activate Paid / Record Payment</h3>
+        <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-800 text-2xl leading-none">&times;</button>
       </div>
-      <div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-lg">
+      <div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 p-3 rounded-xl">
         Client: <strong id="p_client_label"></strong>
       </div>
       <input type="hidden" id="p_client_id" />
       <input type="hidden" id="p_app_code" />
       <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Amount Paid (Ks) *</label>
-          <input id="p_amount_paid" type="number" min="0" class="w-full border rounded-lg px-3 py-2" placeholder="1200000" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Contract (Ks)</label>
+            <input id="p_total_contract_ks" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="6000000" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Paid Now (Ks) *</label>
+            <input id="p_amount_paid" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="6000000" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input id="p_is_addon" type="checkbox" class="accent-emerald-600" />
+          <span>Add to previous paid amount (Installment Add-on)</span>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date *</label>
+            <input id="p_start_date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Expiry Date *</label>
+            <input id="p_expiry_date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Start Date *</label>
-            <input id="p_start_date" type="date" class="w-full border rounded-lg px-3 py-2" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Linked Contract ID *</label>
+            <input id="p_contract_id" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs" placeholder="AF-CTR-2027-001" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Expiry Date *</label>
-            <input id="p_expiry_date" type="date" class="w-full border rounded-lg px-3 py-2" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Next Payment Due</label>
+            <input id="p_next_due_date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Linked Contract ID *</label>
-          <input id="p_contract_id" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="AF-CTR-2026-001" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Payment Reference (KBZPay / Bank Ref)</label>
-          <input id="p_payment_ref" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Optional reference" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Reference (KBZPay / Bank Ref)</label>
+          <input id="p_payment_ref" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="Optional reference" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('paymentModal')" class="px-4 py-2 text-sm border rounded-lg">Cancel</button>
-        <button onclick="submitPaymentActivation()" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
-          Activate License
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: IN-DASHBOARD DIGITAL SIGNING ==================== -->
-  <div id="signModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Digital Contract Signing</h3>
-        <button onclick="closeModal('signModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      </div>
-      <div class="text-xs bg-slate-100 p-3 rounded-lg space-y-1">
-        <div>Contract ID: <strong id="s_contract_id_label"></strong></div>
-        <div class="font-mono text-[10px] text-slate-600 break-all">Hash: <span id="s_hash_label"></span></div>
-      </div>
-      <div class="grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Signer Full Name *</label>
-          <input id="s_signer_name" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="U Aung Min Htike" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Signer Role / Title *</label>
-          <input id="s_signer_role" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="Managing Director" />
-        </div>
-      </div>
-      <div class="text-sm">
-        <label class="block text-xs font-medium text-slate-600 mb-1">Signer Email *</label>
-        <input id="s_signer_email" type="email" class="w-full border rounded-lg px-3 py-2" placeholder="client@company.com" />
-      </div>
-
-      <!-- Signature Mode Switch -->
-      <div class="text-sm space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-medium text-slate-600">Signature Method</label>
-          <div class="flex gap-3 text-xs">
-            <label class="flex items-center gap-1 cursor-pointer">
-              <input type="radio" name="sigMode" value="PAD" checked onchange="toggleSigMode()" /> Draw Signature
-            </label>
-            <label class="flex items-center gap-1 cursor-pointer">
-              <input type="radio" name="sigMode" value="TYPED" onchange="toggleSigMode()" /> Typed Consent
-            </label>
-          </div>
-        </div>
-
-        <div id="sigPadBox">
-          <canvas id="sigCanvas" width="440" height="130" class="w-full border border-slate-300 rounded-lg bg-slate-50"></canvas>
-          <button type="button" onclick="clearSigPad()" class="text-xs text-slate-500 hover:text-slate-800 mt-1">Clear Signature</button>
-        </div>
-        <div id="sigTypedBox" class="hidden">
-          <input id="s_typed_sig" type="text" class="w-full border rounded-lg px-3 py-2 italic font-serif text-base"
-            placeholder="Type full legal name to sign..." />
-        </div>
-      </div>
-
-      <label class="flex items-start gap-2 text-xs text-slate-700 bg-amber-50 border border-amber-200 p-3 rounded-lg cursor-pointer">
-        <input id="s_consent_checkbox" type="checkbox" class="mt-0.5" />
-        <span>I confirm that I am authorized to bind the client organization and legally agree to the scope, service fee, renewal/grace terms, and SHA-256 verified contract text.</span>
-      </label>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('signModal')" class="px-4 py-2 text-sm border rounded-lg">Cancel</button>
-        <button onclick="submitSignContract()" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg">
-          Confirm & Sign Contract
+        <button onclick="closeModal('paymentModal')" class="px-4 py-2 text-sm border border-slate-300 rounded-lg font-medium">Cancel</button>
+        <button id="activatePaidBtn" onclick="submitPaymentActivation()" class="px-5 py-2 text-sm bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg">
+          Activate Paid License
         </button>
       </div>
     </div>
@@ -373,211 +783,527 @@
 
   <script>
     const client = new AugustFlowClient();
-    let licenses = [];
-    let contracts = [];
-    let activeContractHash = "";
-    let activeContractText = "";
-    let signingTargetContractId = "";
-    let signingTargetHash = "";
-
-    // Sample fallback data until backend LIST_DASHBOARD_DATA returns rows
-    const SAMPLE_LICENSES = [
-      {
-        client_id: "MSQUARE-001",
-        client_name: "M-SQUARE Construction",
-        app_code: "msquare-app",
-        status: "TRIAL",
-        start_date: "15-12-2026",
-        expiry_date: "05-01-2027",
-        grace_days: 7,
-        alert_days_csv: "30,14,7,3,1",
-        contract_id: "AF-CTR-2026-001",
-        amount_paid: 0
-      }
+    const CATEGORIES = [
+      "All",
+      "Construction",
+      "Retail / Wholesale",
+      "F&B",
+      "Hospitality",
+      "Manufacturing",
+      "Services"
     ];
 
-    // --- UI Helpers ---
-    function showToast(msg, isError = false) {
-      const el = document.getElementById("toastBanner");
-      el.textContent = msg;
-      el.className = `text-xs font-medium px-3 py-1.5 rounded ${isError ? "bg-red-600" : "bg-slate-800"} text-white`;
-      setTimeout(() => el.classList.add("hidden"), 4000);
+    let licenses = [];
+    let contracts = [];
+    let selectedCategory = "All";
+    let activeContractHash = "";
+    let activeContractText = "";
+    let computedTotalKs = 0;
+    let pendingPrefill = null;
+
+    // Client-Only View State
+    let activeClientContract = null;
+    let activeClientSignToken = "";
+    let clientSigIsDrawing = false;
+    let clientSigHasDrawn = false;
+
+    // --- Safe Escaping & Utilities ---
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-xs font-semibold px-3.5 py-1.5 rounded-lg mb-2 ${isError ? "bg-red-600" : "bg-slate-900"} text-white`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    async function copyTextValue(text, successMsg = "Copied to clipboard!") {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+        showToast(successMsg);
+      }
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addMonthsISO(isoDate, months) {
+      const [y, m, d] = (isoDate || getTodayISO()).split("-").map(Number);
+      const dt = new Date(y, m - 1 + months, d);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function addDaysISO(isoDate, days) {
+      const [y, m, d] = (isoDate || getTodayISO()).split("-").map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function normalizeStatusClass(status) {
+      const s = String(status || "PENDING").toUpperCase();
+      if (s.includes("SIGNED")) return "badge-SIGNED_LOCKED";
+      return "badge-" + s.replace(/[^A-Z]/g, "");
+    }
+
+    // --- ?prefill= Decoder (Supports Base64URL JSON, Standard Base64 JSON, or URI-encoded JSON) ---
+    function parsePrefillFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("prefill");
+      if (!raw) return null;
+      try {
+        // Attempt URI-encoded JSON first
+        if (raw.trim().startsWith("{")) {
+          return JSON.parse(raw);
+        }
+        // Decode Base64 / Base64URL safely with UTF-8 support
+        let b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const binStr = atob(b64);
+        const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
+        const decoded = new TextDecoder().decode(bytes);
+        return JSON.parse(decoded);
+      } catch (e) {
+        console.warn("Invalid ?prefill= payload:", e);
+        return null;
+      }
+    }
+
+    // ==================== MODE ROUTING (CLIENT-ONLY vs ADMIN LOCK) ====================
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const signContractId = (params.get("sign") || "").trim();
+      const signToken = (params.get("t") || "").trim();
+
+      // MODE A: Strict Client-Only Contract Link
+      if (signContractId && signToken) {
+        document.getElementById("clientContractView").classList.remove("hidden");
+        initClientSignaturePad();
+        await loadClientOnlyContract(signContractId, signToken);
+        return;
+      }
+
+      // MODE B: Admin Portal (Locked until Master Password verified)
+      pendingPrefill = parsePrefillFromUrl();
+      if (pendingPrefill) {
+        document.getElementById("prefillLockNotice").classList.remove("hidden");
+      }
+
+      const existingToken = client.getSessionToken();
+      if (existingToken) {
+        try {
+          const check = await client.verifyAdmin(existingToken);
+          if (check.authorized) {
+            await enterAdminPortal();
+            return;
+          }
+        } catch {
+          client.clearSession();
+        }
+      }
+
+      showAdminLockScreen();
+    });
+
+    function showAdminLockScreen() {
+      document.getElementById("adminPortalView").classList.add("hidden");
+      document.getElementById("adminLockView").classList.remove("hidden");
+      setTimeout(() => document.getElementById("masterPasswordInput")?.focus(), 100);
+    }
+
+    async function handleAdminUnlock(e) {
+      e.preventDefault();
+      const input = document.getElementById("masterPasswordInput");
+      const errEl = document.getElementById("lockErrorMsg");
+      const btn = document.getElementById("unlockBtn");
+      const pwd = input.value.trim();
+
+      errEl.classList.add("hidden");
+      if (!pwd) return;
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const res = await client.verifyAdmin(pwd);
+        if (res.authorized) {
+          input.value = "";
+          await enterAdminPortal();
+        } else {
+          throw new Error("Invalid Master Password.");
+        }
+      } catch (err) {
+        errEl.textContent = err.message || "Invalid Master Password.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Admin Portal";
+      }
+    }
+
+    function lockAdminPortal() {
+      client.clearSession();
+      licenses = [];
+      contracts = [];
+      document.getElementById("licenseTableBody").innerHTML = "";
+      document.getElementById("contractTableBody").innerHTML = "";
+      showAdminLockScreen();
+    }
+
+    async function enterAdminPortal() {
+      document.getElementById("adminLockView").classList.add("hidden");
+      document.getElementById("adminPortalView").classList.remove("hidden");
+
+      const todayISO = getTodayISO();
+      document.getElementById("c_start_date").value = todayISO;
+      document.getElementById("c_expiry_date").value = addMonthsISO(todayISO, 12);
+      recalcContractTotals();
+
+      await loadDashboardData();
+
+      if (pendingPrefill) {
+        handlePrefillAfterUnlock(pendingPrefill);
+      }
+    }
+
+    // ==================== PREFILL HANDLER (?prefill=) ====================
+    function handlePrefillAfterUnlock(pf) {
+      const banner = document.getElementById("prefillAdminBanner");
+      const summary = document.getElementById("prefillSummaryText");
+      summary.textContent = `${pf.client_name || pf.client_id || "New Client"} (${pf.app_code || "app"} · ${pf.category || "Services"})`;
+      banner.classList.remove("hidden");
+
+      // Also pre-populate Contract Builder silently so it's 1-click ready
+      populateContractBuilderFromPrefill(pf);
+
+      const exists = licenses.some(
+        x => String(x.client_id).trim() === String(pf.client_id || "").trim() &&
+             String(x.app_code).trim() === String(pf.app_code || "").trim()
+      );
+
+      if (pf.open === "contract") {
+        applyPrefillToContractBuilder();
+      } else if (!exists && (pf.client_id || pf.client_name)) {
+        applyPrefillToLicenseModal();
+      }
+    }
+
+    function applyPrefillToLicenseModal() {
+      if (!pendingPrefill) return;
+      const pf = pendingPrefill;
+      const todayISO = getTodayISO();
+      openLicenseModal({
+        client_id: pf.client_id || "",
+        client_name: pf.client_name || "",
+        app_code: pf.app_code || "",
+        category: pf.category || "Services",
+        app_domain: pf.app_domain || "",
+        status: pf.status || "TRIAL",
+        start_date: pf.start_date || AugustFlowClient.fromISODateInput(todayISO),
+        expiry_date: pf.expiry_date || AugustFlowClient.fromISODateInput(addDaysISO(todayISO, 14)),
+        grace_days: pf.grace_days ?? 7,
+        alert_days_csv: pf.alert_days_csv || "30,14,7,3,1",
+        total_contract_ks: pf.total_contract_ks ?? "",
+        amount_paid: pf.amount_paid ?? 0,
+        notes: pf.notes || "Auto-registered via ?prefill="
+      });
+    }
+
+    function populateContractBuilderFromPrefill(pf) {
+      if (pf.contract_id) document.getElementById("c_contract_id").value = pf.contract_id;
+      else generateNextContractId();
+      if (pf.client_id) document.getElementById("c_client_id").value = pf.client_id;
+      if (pf.client_name) document.getElementById("c_client_name").value = pf.client_name;
+      if (pf.app_code) document.getElementById("c_app_code").value = pf.app_code;
+      if (pf.category && CATEGORIES.includes(pf.category)) document.getElementById("c_category").value = pf.category;
+      if (pf.monthly_fee_ks !== undefined) document.getElementById("c_monthly_fee").value = pf.monthly_fee_ks;
+      if (pf.billing_plan) document.getElementById("c_billing_plan").value = pf.billing_plan;
+      if (pf.setup_fee_ks !== undefined) document.getElementById("c_setup_fee").value = pf.setup_fee_ks;
+      if (pf.setup_fee_mode) document.getElementById("c_setup_mode").value = String(pf.setup_fee_mode).toUpperCase();
+      if (pf.grace_days !== undefined) document.getElementById("c_grace_days").value = pf.grace_days;
+      if (pf.scope) document.getElementById("c_scope").value = pf.scope;
+      if (pf.start_date) document.getElementById("c_start_date").value = AugustFlowClient.toISODateInput(pf.start_date) || getTodayISO();
+      if (pf.expiry_date) document.getElementById("c_expiry_date").value = AugustFlowClient.toISODateInput(pf.expiry_date);
+      recalcContractTotals();
+    }
+
+    function applyPrefillToContractBuilder() {
+      if (!pendingPrefill) return;
+      populateContractBuilderFromPrefill(pendingPrefill);
+      switchTab("contracts");
+    }
+
+    function dismissPrefill() {
+      pendingPrefill = null;
+      document.getElementById("prefillAdminBanner").classList.add("hidden");
+      const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+      window.history.replaceState({}, "", cleanUrl);
+    }
+
+    // ==================== ADMIN DATA SYNC & TABS ====================
     function switchTab(tab) {
       document.getElementById("tabLicenses").classList.toggle("hidden", tab !== "licenses");
       document.getElementById("tabContracts").classList.toggle("hidden", tab !== "contracts");
       document.getElementById("tabBtnLicenses").className =
         tab === "licenses"
-          ? "pb-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600"
-          : "pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500";
+          ? "pb-3 text-sm font-bold border-b-2 border-slate-950 text-slate-950"
+          : "pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-900";
       document.getElementById("tabBtnContracts").className =
         tab === "contracts"
-          ? "pb-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600"
-          : "pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500";
+          ? "pb-3 text-sm font-bold border-b-2 border-slate-950 text-slate-950"
+          : "pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-900";
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add("hidden");
     }
 
-    function saveTokenAndReload() {
-      const token = document.getElementById("sessionTokenInput").value.trim();
-      client.setSessionToken(token);
-      showToast("Session token saved.");
-      loadDashboardData();
-    }
-
-    // --- Data Loading ---
     async function loadDashboardData() {
       try {
         const res = await client.fetchDashboardData();
         licenses = res.licenses || [];
         contracts = res.contracts || [];
-        showToast("Synced with Google Sheets.");
+        document.getElementById("totalClientCountBadge").textContent = String(licenses.length);
+        document.getElementById("totalContractCountBadge").textContent = String(contracts.length);
+        renderIndustryTabs();
+        renderLicenseTable();
+        populateClientDropdown();
+        renderContractTable();
+        if (!document.getElementById("c_contract_id").value.trim()) {
+          generateNextContractId();
+        }
+        showToast("Synced with Master Sheet.");
       } catch (err) {
-        if (!licenses.length) licenses = SAMPLE_LICENSES;
-        showToast("Loaded local preview (check API URL / LIST_DASHBOARD_DATA).", true);
+        if (String(err.message || "").toLowerCase().includes("unauthorized")) {
+          lockAdminPortal();
+          return;
+        }
+        showToast(err.message || "Failed to load data.", true);
       }
-      renderLicenseTable();
-      renderContractTable();
     }
 
-    // --- Render License Table ---
+    // ==================== INDUSTRY TABS & LICENSE TABLE ====================
+    function renderIndustryTabs() {
+      const bar = document.getElementById("industryTabBar");
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === "All"
+          ? licenses.length
+          : licenses.filter(r => String(r.category || "Services").trim().toLowerCase() === cat.toLowerCase()).length;
+        const active = selectedCategory === cat;
+        return `
+          <button onclick="selectIndustryTab('${escapeHtml(cat)}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border ${
+              active
+                ? "bg-slate-950 text-white border-slate-950 shadow-sm"
+                : "bg-white text-slate-600 border-slate-200 hover:border-slate-400 hover:text-slate-900"
+            }">
+            <span>${escapeHtml(cat)}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full ${active ? "bg-amber-400 text-slate-950 font-bold" : "bg-slate-100 text-slate-500"}">${count}</span>
+          </button>`;
+      }).join("");
+    }
+
+    function selectIndustryTab(cat) {
+      selectedCategory = cat;
+      renderIndustryTabs();
+      renderLicenseTable();
+    }
+
     function renderLicenseTable() {
       const q = document.getElementById("licenseSearch").value.trim().toLowerCase();
       const st = document.getElementById("statusFilter").value;
       const tbody = document.getElementById("licenseTableBody");
 
-      const filtered = licenses.filter((row) => {
-        const matchQ =
-          !q ||
-          (row.client_id || "").toLowerCase().includes(q) ||
-          (row.client_name || "").toLowerCase().includes(q) ||
-          (row.app_code || "").toLowerCase().includes(q);
-        const matchSt = st === "ALL" || row.status === st;
-        return matchQ && matchSt;
-      });
+      const filtered = licenses
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => {
+          const cat = String(row.category || "Services").trim();
+          const matchCat = selectedCategory === "All" || cat.toLowerCase() === selectedCategory.toLowerCase();
+          const matchQ =
+            !q ||
+            String(row.client_id || "").toLowerCase().includes(q) ||
+            String(row.client_name || "").toLowerCase().includes(q) ||
+            String(row.app_code || "").toLowerCase().includes(q) ||
+            String(row.app_domain || "").toLowerCase().includes(q);
+          const matchSt = st === "ALL" || String(row.status || "").toUpperCase() === st;
+          return matchCat && matchQ && matchSt;
+        });
+
+      document.getElementById("licenseFilterSummary").textContent =
+        `Showing ${filtered.length} of ${licenses.length} client(s)`;
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No licenses found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">No client licenses match this filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered
-        .map((row) => {
-          const daysLeft = AugustFlowClient.calcDaysLeft(row.expiry_date);
-          let daysBadge = `<span class="text-slate-500">—</span>`;
-          if (daysLeft !== null) {
-            if (daysLeft < 0) {
-              daysBadge = `<span class="text-red-600 font-bold">Expired (${Math.abs(daysLeft)}d ago)</span>`;
-            } else if (daysLeft <= 7) {
-              daysBadge = `<span class="text-amber-600 font-bold">⚠ ${daysLeft} days left</span>`;
-            } else {
-              daysBadge = `<span class="text-emerald-700 font-semibold">${daysLeft} days left</span>`;
-            }
-          }
+      tbody.innerHTML = filtered.map(({ row, idx }) => {
+        const daysLeft = AugustFlowClient.calcDaysLeft(row.expiry_date);
+        let daysBadge = `<span class="text-slate-400">—</span>`;
+        if (daysLeft !== null) {
+          if (daysLeft < 0) daysBadge = `<span class="text-red-600 font-bold">Expired (${Math.abs(daysLeft)}d ago)</span>`;
+          else if (daysLeft <= 7) daysBadge = `<span class="text-amber-600 font-bold">⚠ ${daysLeft}d left</span>`;
+          else daysBadge = `<span class="text-emerald-700 font-semibold">${daysLeft}d left</span>`;
+        }
 
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-3 px-4">
-                <div class="font-semibold text-slate-900">${row.client_name || row.client_id}</div>
-                <div class="text-xs text-slate-500 font-mono">${row.client_id} · ${row.app_code}</div>
-              </td>
-              <td class="py-3 px-4"><span class="badge badge-${row.status}">${row.status}</span></td>
-              <td class="py-3 px-4 font-mono text-xs">${row.start_date} → ${row.expiry_date}</td>
-              <td class="py-3 px-4 text-xs">${daysBadge}</td>
-              <td class="py-3 px-4 text-xs text-slate-600">
-                Grace: <strong>${row.grace_days ?? 7}d</strong><br/>
-                Alerts: <span class="font-mono">${row.alert_days_csv || "30,14,7,3,1"}</span>
-              </td>
-              <td class="py-3 px-4 text-xs">
-                <div class="font-mono text-slate-700">${row.contract_id || "—"}</div>
-                <div class="text-slate-500">${row.amount_paid ? AugustFlowClient.formatKs(row.amount_paid) : "Unpaid / Trial"}</div>
-              </td>
-              <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                <button onclick='openLicenseModal(${JSON.stringify(row)})'
-                  class="text-xs px-2.5 py-1.5 border border-slate-300 rounded hover:bg-slate-100">Edit</button>
-                <button onclick='openPaymentModal(${JSON.stringify(row)})'
-                  class="text-xs px-2.5 py-1.5 bg-emerald-600 text-white rounded hover:bg-emerald-500">Activate Paid</button>
-              </td>
-            </tr>`;
-        })
-        .join("");
+        const totalKs = Number(row.total_contract_ks || 0);
+        const paidKs = Number(row.amount_paid || 0);
+        const balKs = Number(row.balance_due_ks ?? Math.max(0, totalKs - paidKs));
+        const cat = row.category || "Services";
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-950">${escapeHtml(row.client_name || row.client_id)}</div>
+              <div class="text-xs text-slate-500 font-mono">${escapeHtml(row.client_id)} · ${escapeHtml(row.app_code)}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200">${escapeHtml(cat)}</span>
+                ${row.app_domain ? `<span class="text-[10px] font-mono text-blue-600">${escapeHtml(row.app_domain)}</span>` : ""}
+              </div>
+            </td>
+            <td class="py-3.5 px-4"><span class="badge ${normalizeStatusClass(row.status)}">${escapeHtml(row.status)}</span></td>
+            <td class="py-3.5 px-4 font-mono text-xs whitespace-nowrap">${escapeHtml(row.start_date)} → ${escapeHtml(row.expiry_date)}</td>
+            <td class="py-3.5 px-4 text-xs whitespace-nowrap">${daysBadge}</td>
+            <td class="py-3.5 px-4 text-xs">
+              <div class="font-mono text-slate-800 font-semibold">${totalKs ? AugustFlowClient.formatKs(totalKs) : "—"}</div>
+              <div class="text-emerald-700">Paid: ${AugustFlowClient.formatKs(paidKs)}</div>
+              ${balKs > 0 ? `<div class="text-amber-700 font-semibold">Bal: ${AugustFlowClient.formatKs(balKs)}</div>` : ""}
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">
+              Grace: <strong>${escapeHtml(row.grace_days ?? 7)}d</strong><br/>
+              <span class="font-mono text-[10px] text-slate-400">${escapeHtml(row.alert_days_csv || "30,14,7,3,1")}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+              <button onclick="openLicenseModalByIdx(${idx})"
+                class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 font-medium">Edit</button>
+              <button onclick="quickCreateContractForIdx(${idx})"
+                class="text-xs px-2.5 py-1.5 border border-slate-900 text-slate-900 rounded-lg hover:bg-slate-900 hover:text-white font-semibold">Contract</button>
+              <button onclick="openPaymentModalByIdx(${idx})"
+                class="text-xs px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-semibold">Activate Paid</button>
+            </td>
+          </tr>`;
+      }).join("");
     }
 
     // --- Modal 1: Upsert License ---
+    function openLicenseModalByIdx(idx) {
+      openLicenseModal(licenses[idx]);
+    }
+
     function openLicenseModal(row = null) {
       const cfg = window.AUGUSTFLOW_CONFIG || {};
-      const todayISO = new Date().toISOString().slice(0, 10);
-      const next14 = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      const todayISO = getTodayISO();
+      const next14ISO = addDaysISO(todayISO, 14);
 
+      document.getElementById("licenseModalTitle").textContent = row?.client_id ? "Edit Client License" : "New Client License";
       document.getElementById("m_client_id").value = row?.client_id || "";
       document.getElementById("m_client_name").value = row?.client_name || "";
       document.getElementById("m_app_code").value = row?.app_code || "";
+      document.getElementById("m_category").value = CATEGORIES.includes(row?.category) ? row.category : "Construction";
+      document.getElementById("m_app_domain").value = row?.app_domain || "";
       document.getElementById("m_status").value = row?.status || "TRIAL";
-      document.getElementById("m_start_date").value = row ? AugustFlowClient.toISODateInput(row.start_date) : todayISO;
-      document.getElementById("m_expiry_date").value = row ? AugustFlowClient.toISODateInput(row.expiry_date) : next14;
+      document.getElementById("m_start_date").value = row?.start_date ? (AugustFlowClient.toISODateInput(row.start_date) || todayISO) : todayISO;
+      document.getElementById("m_expiry_date").value = row?.expiry_date ? (AugustFlowClient.toISODateInput(row.expiry_date) || next14ISO) : next14ISO;
       document.getElementById("m_grace_days").value = row?.grace_days ?? cfg.defaultGraceDays ?? 7;
       document.getElementById("m_alert_days_csv").value = row?.alert_days_csv || cfg.defaultAlertDaysCsv || "30,14,7,3,1";
+      document.getElementById("m_total_contract_ks").value = row?.total_contract_ks ?? "";
+      document.getElementById("m_amount_paid").value = row?.amount_paid ?? "";
       document.getElementById("m_notes").value = row?.notes || "";
       document.getElementById("licenseModal").classList.remove("hidden");
     }
 
     async function submitUpsertLicense() {
+      const btn = document.getElementById("saveLicenseBtn");
       const payload = {
         client_id: document.getElementById("m_client_id").value.trim(),
         client_name: document.getElementById("m_client_name").value.trim(),
         app_code: document.getElementById("m_app_code").value.trim(),
+        category: document.getElementById("m_category").value,
+        app_domain: document.getElementById("m_app_domain").value.trim(),
         status: document.getElementById("m_status").value,
         start_date: AugustFlowClient.fromISODateInput(document.getElementById("m_start_date").value),
         expiry_date: AugustFlowClient.fromISODateInput(document.getElementById("m_expiry_date").value),
-        grace_days: Number(document.getElementById("m_grace_days").value),
+        grace_days: Number(document.getElementById("m_grace_days").value || 7),
         alert_days_csv: document.getElementById("m_alert_days_csv").value.trim(),
+        total_contract_ks: document.getElementById("m_total_contract_ks").value,
+        amount_paid: document.getElementById("m_amount_paid").value,
         notes: document.getElementById("m_notes").value.trim()
       };
 
       if (!payload.client_id || !payload.app_code || !payload.start_date || !payload.expiry_date) {
-        return showToast("Required fields missing.", true);
+        return showToast("Client ID, App Code, and Dates are required.", true);
       }
 
+      btn.disabled = true;
+      btn.textContent = "Saving...";
       try {
         await client.upsertLicense(payload);
-        const idx = licenses.findIndex((x) => x.client_id === payload.client_id && x.app_code === payload.app_code);
-        if (idx >= 0) licenses[idx] = { ...licenses[idx], ...payload };
-        else licenses.unshift(payload);
-        renderLicenseTable();
         closeModal("licenseModal");
-        showToast("License saved (UPSERT_LICENSE).");
+        await loadDashboardData();
+        showToast("Client license saved.");
       } catch (err) {
         showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save License";
       }
     }
 
     // --- Modal 2: Payment Activation ---
-    function openPaymentModal(row) {
-      const todayISO = new Date().toISOString().slice(0, 10);
-      const nextYearISO = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
+    function openPaymentModalByIdx(idx) {
+      const row = licenses[idx];
+      if (!row) return;
+      const todayISO = getTodayISO();
+      const nextYearISO = addMonthsISO(todayISO, 12);
 
       document.getElementById("p_client_id").value = row.client_id;
       document.getElementById("p_app_code").value = row.app_code;
       document.getElementById("p_client_label").textContent = `${row.client_name || row.client_id} (${row.app_code})`;
-      document.getElementById("p_amount_paid").value = row.amount_paid || "";
+      document.getElementById("p_total_contract_ks").value = row.total_contract_ks || "";
+      document.getElementById("p_amount_paid").value = row.total_contract_ks || row.amount_paid || "";
+      document.getElementById("p_is_addon").checked = false;
       document.getElementById("p_start_date").value = todayISO;
       document.getElementById("p_expiry_date").value = nextYearISO;
       document.getElementById("p_contract_id").value = row.contract_id || "";
+      document.getElementById("p_next_due_date").value = "";
       document.getElementById("p_payment_ref").value = "";
       document.getElementById("paymentModal").classList.remove("hidden");
     }
 
     async function submitPaymentActivation() {
+      const btn = document.getElementById("activatePaidBtn");
+      const nextDueISO = document.getElementById("p_next_due_date").value;
       const payload = {
         client_id: document.getElementById("p_client_id").value,
         app_code: document.getElementById("p_app_code").value,
+        total_contract_ks: document.getElementById("p_total_contract_ks").value,
         amount_paid: Number(document.getElementById("p_amount_paid").value),
+        is_installment_addon: document.getElementById("p_is_addon").checked,
         start_date: AugustFlowClient.fromISODateInput(document.getElementById("p_start_date").value),
         expiry_date: AugustFlowClient.fromISODateInput(document.getElementById("p_expiry_date").value),
         contract_id: document.getElementById("p_contract_id").value.trim(),
+        next_payment_due_date: nextDueISO ? AugustFlowClient.fromISODateInput(nextDueISO) : "",
         payment_ref: document.getElementById("p_payment_ref").value.trim()
       };
 
@@ -585,67 +1311,203 @@
         return showToast("Fill amount, dates, and contract ID.", true);
       }
 
+      btn.disabled = true;
+      btn.textContent = "Activating...";
       try {
         await client.activatePaidLicense(payload);
-        const idx = licenses.findIndex((x) => x.client_id === payload.client_id && x.app_code === payload.app_code);
-        if (idx >= 0) {
-          licenses[idx] = { ...licenses[idx], ...payload, status: "ACTIVE" };
-        }
-        renderLicenseTable();
         closeModal("paymentModal");
-        showToast("Paid license activated (ACTIVATE_PAID_LICENSE).");
+        await loadDashboardData();
+        showToast("Paid license activated (ACTIVE).");
       } catch (err) {
         showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Activate Paid License";
       }
     }
 
-    // --- Digital Contract Builder & SHA-256 ---
+    // ==================== SMART DYNAMIC CONTRACT BUILDER ====================
+    function populateClientDropdown() {
+      const sel = document.getElementById("c_client_select");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">-- Choose a client from Licenses or enter manually below --</option>` +
+        licenses.map((l, idx) =>
+          `<option value="${idx}">${escapeHtml(l.client_name || l.client_id)} — ${escapeHtml(l.client_id)} (${escapeHtml(l.category || "Services")})</option>`
+        ).join("");
+      if (currentVal !== "") sel.value = currentVal;
+    }
+
+    function handleClientSelectChange() {
+      const val = document.getElementById("c_client_select").value;
+      if (val === "") return;
+      const lic = licenses[Number(val)];
+      if (!lic) return;
+
+      document.getElementById("c_client_id").value = lic.client_id || "";
+      document.getElementById("c_client_name").value = lic.client_name || "";
+      document.getElementById("c_app_code").value = lic.app_code || "";
+      if (CATEGORIES.includes(lic.category)) {
+        document.getElementById("c_category").value = lic.category;
+      }
+      document.getElementById("c_grace_days").value = lic.grace_days ?? 7;
+
+      if (!document.getElementById("c_contract_id").value.trim()) {
+        generateNextContractId();
+      }
+      recalcContractTotals();
+    }
+
+    function quickCreateContractForIdx(idx) {
+      document.getElementById("c_client_select").value = String(idx);
+      handleClientSelectChange();
+      generateNextContractId();
+      switchTab("contracts");
+    }
+
+    function generateNextContractId() {
+      const year = new Date().getFullYear();
+      const prefix = `AF-CTR-${year}-`;
+      let maxNum = 0;
+      contracts.forEach(c => {
+        const id = String(c.contract_id || "");
+        if (id.startsWith(prefix)) {
+          const n = parseInt(id.slice(prefix.length), 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      const next = String(maxNum + 1).padStart(3, "0");
+      document.getElementById("c_contract_id").value = `${prefix}${next}`;
+      updateContractPreview();
+    }
+
+    function handleBillingPlanChange() {
+      const plan = document.getElementById("c_billing_plan").value;
+      const startISO = document.getElementById("c_start_date").value || getTodayISO();
+      if (plan === "Monthly") {
+        document.getElementById("c_expiry_date").value = addMonthsISO(startISO, 1);
+      } else {
+        document.getElementById("c_expiry_date").value = addMonthsISO(startISO, 12);
+      }
+      recalcContractTotals();
+    }
+
+    function handleStartDateChange() {
+      handleBillingPlanChange();
+    }
+
+    function recalcContractTotals() {
+      const monthlyFee = Number(document.getElementById("c_monthly_fee").value || 0);
+      const plan = document.getElementById("c_billing_plan").value;
+      const setupFee = Number(document.getElementById("c_setup_fee").value || 0);
+      const setupMode = document.getElementById("c_setup_mode").value;
+
+      let multiplier = 10;
+      let planNote = "Annual (10 Months Paid + 2 Months Free)";
+      if (plan === "12 Months - Full Year") {
+        multiplier = 12;
+        planNote = "Annual (12 Months Full Year)";
+      } else if (plan === "Monthly") {
+        multiplier = 1;
+        planNote = "Monthly Subscription (1 Month)";
+      }
+
+      const planSubtotal = monthlyFee * multiplier;
+      const chargedSetup = setupMode === "CHARGE" ? setupFee : 0;
+      computedTotalKs = planSubtotal + chargedSetup;
+
+      document.getElementById("calcBreakdownLine1").textContent =
+        `${planNote}: ${AugustFlowClient.formatKs(planSubtotal)}`;
+      document.getElementById("calcBreakdownLine2").textContent =
+        setupMode === "WAIVED"
+          ? `Setup Fee: FREE (Waived ${AugustFlowClient.formatKs(setupFee)})`
+          : `Setup Fee (Charged): ${AugustFlowClient.formatKs(setupFee)}`;
+      document.getElementById("calcBreakdownLine2").className =
+        setupMode === "WAIVED" ? "text-emerald-400" : "text-slate-300";
+      document.getElementById("c_total_display").textContent = AugustFlowClient.formatKs(computedTotalKs);
+
+      updateContractPreview();
+    }
+
+    function resetContractBuilder() {
+      document.getElementById("c_client_select").value = "";
+      document.getElementById("c_client_id").value = "";
+      document.getElementById("c_client_name").value = "";
+      document.getElementById("c_app_code").value = "";
+      document.getElementById("c_scope").value = "";
+      document.getElementById("generatedLinkBox").classList.add("hidden");
+      generateNextContractId();
+      recalcContractTotals();
+    }
+
     async function updateContractPreview() {
-      const contractId = document.getElementById("c_contract_id").value.trim() || "AF-CTR-2026-001";
+      const contractId = document.getElementById("c_contract_id").value.trim() || "AF-CTR-2027-001";
       const clientId = document.getElementById("c_client_id").value.trim() || "CLIENT-ID";
       const clientName = document.getElementById("c_client_name").value.trim() || "Client Organization";
       const appCode = document.getElementById("c_app_code").value.trim() || "app-code";
+      const category = document.getElementById("c_category").value || "Services";
+      const monthlyFee = Number(document.getElementById("c_monthly_fee").value || 0);
+      const billingPlan = document.getElementById("c_billing_plan").value;
+      const setupFee = Number(document.getElementById("c_setup_fee").value || 0);
+      const setupMode = document.getElementById("c_setup_mode").value;
       const startDate = AugustFlowClient.fromISODateInput(document.getElementById("c_start_date").value) || AugustFlowClient.formatDateDDMMYYYY(new Date());
       const expiryDate = AugustFlowClient.fromISODateInput(document.getElementById("c_expiry_date").value) || "31-12-2027";
-      const feeKs = Number(document.getElementById("c_fee_ks").value || 0);
       const graceDays = Number(document.getElementById("c_grace_days").value || 7);
-      const scope = document.getElementById("c_scope").value.trim() || "Software deployment and operational support.";
+      const scope = document.getElementById("c_scope").value.trim() || "White-label Enterprise Web App deployment, Google Sheets/Drive integration, and ongoing technical support.";
       const renewalTerms = document.getElementById("c_renewal_terms").value.trim();
 
+      const setupLine = setupMode === "WAIVED"
+        ? `${AugustFlowClient.formatKs(setupFee)} -> FREE (Waived)`
+        : `${AugustFlowClient.formatKs(setupFee)} (Charged)`;
+
       activeContractText = [
-        "AUGUST FLOW — DIGITAL SOFTWARE SERVICE AGREEMENT",
-        "================================================",
-        `Contract ID   : ${contractId}`,
-        `Client        : ${clientName} (${clientId})`,
-        `Application   : ${appCode}`,
-        `Term          : ${startDate} to ${expiryDate} (DD-MM-YYYY)`,
-        `Service Fee   : ${AugustFlowClient.formatKs(feeKs)}`,
-        `Grace Period  : ${graceDays} days`,
+        "AUGUST FLOW — WHITE-LABEL SOFTWARE SERVICE AGREEMENT",
+        "====================================================",
+        `Contract ID    : ${contractId}`,
+        `Client         : ${clientName} (${clientId})`,
+        `Industry       : ${category}`,
+        `Application    : ${appCode}`,
+        `License Term   : ${startDate} to ${expiryDate} (DD-MM-YYYY)`,
+        `Monthly Rate   : ${AugustFlowClient.formatKs(monthlyFee)}`,
+        `Billing Plan   : ${billingPlan}`,
+        `Setup Fee      : ${setupLine}`,
+        `TOTAL PAYABLE  : ${AugustFlowClient.formatKs(computedTotalKs)}`,
+        `Grace Period   : ${graceDays} days`,
         "",
         "1. SCOPE OF DELIVERABLES",
         scope,
         "",
-        "2. RENEWAL & GRACE TERMS",
-        renewalTerms,
+        "2. 100% CLIENT DATA OWNERSHIP",
+        "All Google Sheets records and Google Drive voucher/attachment files belong 100% to the Client.",
         "",
-        "3. DATA OWNERSHIP",
-        "All operational records remain stored in the client-designated Google Drive/Sheets workspace."
-      ].join("\n");
+        "3. SOFTWARE OWNERSHIP & WHITE-LABEL LICENSE",
+        "August Flow retains software IP ownership while granting the Client full white-label usage rights under their own brand during the active license term.",
+        "",
+        "4. RENEWAL & GRACE PERIOD",
+        `If unpaid after expiry and the ${graceDays}-day grace period, app access is temporarily locked. Client Data in Google Sheets/Drive is NEVER deleted.`,
+        renewalTerms ? ("\n" + renewalTerms) : ""
+      ].join("\n").trim();
 
       document.getElementById("contractPreviewText").textContent = activeContractText;
       activeContractHash = await AugustFlowClient.sha256Hex(activeContractText);
       document.getElementById("contractHashDisplay").textContent = activeContractHash;
     }
 
-    async function submitCreateContract() {
+    async function submitCreateContractAndCopyLink() {
       await updateContractPreview();
+      const btn = document.getElementById("generateContractBtn");
       const payload = {
         contract_id: document.getElementById("c_contract_id").value.trim(),
         client_id: document.getElementById("c_client_id").value.trim(),
         client_name: document.getElementById("c_client_name").value.trim(),
         app_code: document.getElementById("c_app_code").value.trim(),
+        category: document.getElementById("c_category").value,
+        monthly_fee_ks: Number(document.getElementById("c_monthly_fee").value || 0),
+        billing_plan: document.getElementById("c_billing_plan").value,
+        setup_fee_ks: Number(document.getElementById("c_setup_fee").value || 0),
+        setup_fee_mode: document.getElementById("c_setup_mode").value,
+        total_amount_ks: computedTotalKs,
+        fee_ks: computedTotalKs,
         scope: document.getElementById("c_scope").value.trim(),
-        fee_ks: Number(document.getElementById("c_fee_ks").value || 0),
         start_date: AugustFlowClient.fromISODateInput(document.getElementById("c_start_date").value),
         expiry_date: AugustFlowClient.fromISODateInput(document.getElementById("c_expiry_date").value),
         grace_days: Number(document.getElementById("c_grace_days").value || 7),
@@ -654,188 +1516,284 @@
         contract_text: activeContractText
       };
 
-      if (!payload.contract_id || !payload.client_id || !payload.app_code) {
-        return showToast("Contract ID, Client ID, and App Code are required.", true);
+      if (!payload.contract_id || !payload.client_id || !payload.client_name || !payload.app_code) {
+        return showToast("Contract ID, Client ID, Client Name, and App Code are required.", true);
       }
 
+      btn.disabled = true;
+      btn.textContent = "Generating Secure Contract Link...";
       try {
-        await client.createDigitalContract(payload);
-        contracts.unshift({ ...payload, status: "PENDING" });
-        renderContractTable();
-        showToast("Contract created (CREATE_DIGITAL_CONTRACT).");
+        const res = await client.createDigitalContract(payload);
+        const link = AugustFlowClient.buildClientSignUrl(res.contract_id, res.secret_token);
+
+        document.getElementById("generatedLinkInput").value = link;
+        document.getElementById("generatedLinkOpen").href = link;
+        document.getElementById("generatedLinkBox").classList.remove("hidden");
+
+        await copyTextValue(link, `Contract ${res.contract_id} created & Client Link copied!`);
+        await loadDashboardData();
       } catch (err) {
         showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate & Copy Client Link";
       }
     }
 
     function renderContractTable() {
       const tbody = document.getElementById("contractTableBody");
       if (!contracts.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">No contracts yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No contracts created yet.</td></tr>`;
         return;
       }
-      tbody.innerHTML = contracts
-        .map((c) => `
+      tbody.innerHTML = contracts.map((c, idx) => {
+        const total = Number(c.total_amount_ks || c.fee_ks || 0);
+        const status = c.status || "PENDING";
+        const hasToken = Boolean(c.secret_token);
+        return `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-mono text-xs font-semibold">${c.contract_id}</td>
+            <td class="py-3 px-4 font-mono text-xs font-bold text-slate-900">${escapeHtml(c.contract_id)}</td>
             <td class="py-3 px-4 text-xs">
-              <div class="font-semibold">${c.client_name || c.client_id}</div>
-              <div class="text-slate-500 font-mono">${c.app_code}</div>
+              <div class="font-bold text-slate-900">${escapeHtml(c.client_name || c.client_id)}</div>
+              <div class="text-slate-500 font-mono">${escapeHtml(c.client_id)} · ${escapeHtml(c.app_code)}</div>
             </td>
-            <td class="py-3 px-4 text-xs font-semibold">${AugustFlowClient.formatKs(c.fee_ks)}</td>
-            <td class="py-3 px-4"><span class="badge badge-${c.status || "PENDING"}">${c.status || "PENDING"}</span></td>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-bold font-mono text-slate-900">${AugustFlowClient.formatKs(total)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(c.billing_plan || "Standard")}</div>
+            </td>
+            <td class="py-3 px-4"><span class="badge ${normalizeStatusClass(status)}">${escapeHtml(status)}</span></td>
             <td class="py-3 px-4 text-xs text-slate-600">
-              ${c.signer_name ? `<strong>${c.signer_name}</strong> (${c.signer_role || ""})<br/><span class="font-mono">${c.signed_at || ""}</span>` : "Awaiting signature"}
+              ${c.signer_name
+                ? `<strong>${escapeHtml(c.signer_name)}</strong> (${escapeHtml(c.signer_role || "")})<br/><span class="font-mono text-[11px]">${escapeHtml(c.signed_at || "")}</span>`
+                : `<span class="text-slate-400">Awaiting client signature</span>`}
             </td>
-            <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${(c.contract_hash || "").slice(0, 14)}...</td>
-            <td class="py-3 px-4 text-right">
-              ${
-                c.status === "SIGNED"
-                  ? `<span class="text-xs text-emerald-700 font-semibold">✓ Verified</span>`
-                  : `<button onclick="openSigningModal('${c.contract_id}', '${c.contract_hash}')"
-                      class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-500">Sign</button>`
-              }
+            <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${escapeHtml(String(c.contract_hash || "").slice(0, 14))}...</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              ${hasToken ? `
+                <button onclick="copyContractLinkByIdx(${idx})" class="text-xs px-2.5 py-1.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-semibold">Copy Link</button>
+                <button onclick="openContractLinkByIdx(${idx})" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 font-medium">View</button>
+              ` : `<span class="text-[11px] text-slate-400">Run Level 3 Upgrade</span>`}
             </td>
-          </tr>`)
-        .join("");
+          </tr>`;
+      }).join("");
     }
 
-    // --- Modal 3: Digital Signing & Canvas Signature Pad ---
-    const sigCanvas = document.getElementById("sigCanvas");
-    const sigCtx = sigCanvas.getContext("2d");
-    let isDrawing = false;
-    let hasDrawn = false;
-
-    function getCanvasPos(e) {
-      const rect = sigCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * sigCanvas.width,
-        y: ((clientY - rect.top) / rect.height) * sigCanvas.height
-      };
+    function copyContractLinkByIdx(idx) {
+      const c = contracts[idx];
+      if (!c || !c.secret_token) return;
+      const url = AugustFlowClient.buildClientSignUrl(c.contract_id, c.secret_token);
+      copyTextValue(url, `Client link copied for ${c.contract_id}`);
     }
 
-    sigCanvas.addEventListener("pointerdown", (e) => {
-      isDrawing = true;
-      hasDrawn = true;
-      const pos = getCanvasPos(e);
-      sigCtx.beginPath();
-      sigCtx.moveTo(pos.x, pos.y);
-    });
-    sigCanvas.addEventListener("pointermove", (e) => {
-      if (!isDrawing) return;
-      const pos = getCanvasPos(e);
-      sigCtx.lineWidth = 2;
-      sigCtx.lineCap = "round";
-      sigCtx.strokeStyle = "#0f172a";
-      sigCtx.lineTo(pos.x, pos.y);
-      sigCtx.stroke();
-    });
-    window.addEventListener("pointerup", () => (isDrawing = false));
-
-    function clearSigPad() {
-      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-      hasDrawn = false;
+    function openContractLinkByIdx(idx) {
+      const c = contracts[idx];
+      if (!c || !c.secret_token) return;
+      const url = AugustFlowClient.buildClientSignUrl(c.contract_id, c.secret_token);
+      window.open(url, "_blank", "noopener");
     }
 
-    function toggleSigMode() {
-      const mode = document.querySelector('input[name="sigMode"]:checked').value;
-      document.getElementById("sigPadBox").classList.toggle("hidden", mode !== "PAD");
-      document.getElementById("sigTypedBox").classList.toggle("hidden", mode !== "TYPED");
+    // ==================== CLIENT-ONLY CONTRACT VIEW & SIGNATURE PAD ====================
+    async function loadClientOnlyContract(contractId, secretToken) {
+      activeClientSignToken = secretToken;
+      try {
+        const res = await client.getClientContract({ contract_id: contractId, secret_token: secretToken });
+        activeClientContract = res.contract;
+        renderClientOnlyContract(activeClientContract);
+      } catch (err) {
+        document.getElementById("clientLoadingBox").classList.add("hidden");
+        document.getElementById("clientErrorText").textContent = err.message || "Invalid or expired contract link.";
+        document.getElementById("clientErrorBox").classList.remove("hidden");
+      }
     }
 
-    function openSigningModalFromBuilder() {
-      const cid = document.getElementById("c_contract_id").value.trim();
-      if (!cid) return showToast("Enter Contract ID first.", true);
-      openSigningModal(cid, activeContractHash);
+    function renderClientOnlyContract(c) {
+      document.getElementById("clientLoadingBox").classList.add("hidden");
+      document.getElementById("clientDocumentBox").classList.remove("hidden");
+
+      const status = String(c.status || "PENDING").toUpperCase();
+      const isSigned = status.includes("SIGNED");
+      const badgeHtml = `<span class="badge ${normalizeStatusClass(status)}">${escapeHtml(status)}</span>`;
+
+      document.getElementById("cvTopStatusBadge").innerHTML = badgeHtml;
+      document.getElementById("cvStatusPill").innerHTML = badgeHtml;
+      document.getElementById("cvContractId").textContent = c.contract_id;
+      document.getElementById("cvClientName").textContent = c.client_name || c.client_id;
+      document.getElementById("cvClientId").textContent = c.client_id;
+      document.getElementById("cvCategory").textContent = c.category || "Enterprise";
+      document.getElementById("cvAppCode").textContent = c.app_code;
+      document.getElementById("cvStartDate").textContent = c.start_date || "—";
+      document.getElementById("cvExpiryDate").textContent = c.expiry_date || "—";
+      document.getElementById("cvGraceDays").textContent = `${c.grace_days ?? 7} Days`;
+      document.getElementById("cvCreatedAt").textContent = c.created_at || "—";
+
+      // Fee Breakdown
+      const monthly = Number(c.monthly_fee_ks || 0);
+      const plan = c.billing_plan || "Annual License";
+      const setupFee = Number(c.setup_fee_ks || 0);
+      const setupMode = String(c.setup_fee_mode || "WAIVED").toUpperCase();
+      const total = Number(c.total_amount_ks || c.fee_ks || 0);
+      const planSubtotal = setupMode === "CHARGE" ? Math.max(0, total - setupFee) : total;
+
+      document.getElementById("cvMonthlyFee").textContent = monthly ? AugustFlowClient.formatKs(monthly) : "Custom Package";
+      document.getElementById("cvBillingPlanSub").textContent = plan;
+      document.getElementById("cvPlanAmount").textContent = AugustFlowClient.formatKs(planSubtotal);
+
+      if (setupMode === "WAIVED") {
+        document.getElementById("cvSetupNote").textContent = setupFee ? `Standard Setup Fee ${AugustFlowClient.formatKs(setupFee)} Waived` : "Complimentary Onboarding";
+        document.getElementById("cvSetupDisplay").innerHTML = `<span class="text-emerald-700 font-extrabold">FREE (Waived)</span>`;
+      } else {
+        document.getElementById("cvSetupNote").textContent = "One-time white-label setup & deployment";
+        document.getElementById("cvSetupDisplay").textContent = AugustFlowClient.formatKs(setupFee);
+      }
+
+      document.getElementById("cvTotalAmount").textContent = AugustFlowClient.formatKs(total);
+      document.getElementById("cvScope").textContent = c.scope || "White-label Enterprise Web Application deployment, Google Sheets/Drive integration, and support.";
+
+      document.getElementById("cvGraceClauseText").innerHTML =
+        `License သက်တမ်းကုန်ဆုံးပြီး <strong>${escapeHtml(c.grace_days ?? 7)} ရက် (Grace Period)</strong> ကျော်လွန်သည်အထိ သက်တမ်းမတိုးပါက App ဝင်ရောက်သုံးစွဲခွင့်ကို ယာယီပိတ်သိမ်း (Temporary Lock) မည်ဖြစ်သော်လည်း၊ Client ၏ Google Sheets နှင့် Google Drive ထဲရှိ Data များကို <strong>လုံးဝမဖျက်ဘဲ</strong> 100% ဘေးကင်းစွာ ဆက်လက်ထိန်းသိမ်းထားမည်ဖြစ်ပါသည်။`;
+
+      if (c.renewal_terms) {
+        const extra = document.getElementById("cvRenewalExtraBox");
+        extra.textContent = c.renewal_terms;
+        extra.classList.remove("hidden");
+      }
+
+      const cfg = window.AUGUSTFLOW_CONFIG || {};
+      document.getElementById("cvSupportContact").textContent =
+        [cfg.supportTelegram, cfg.supportPhone].filter(Boolean).join(" · ") || "@AugustFlow_Service_bot";
+
+      if (isSigned) {
+        document.getElementById("cvSignFormSection").classList.add("hidden");
+        document.getElementById("cvSignedLockedSection").classList.remove("hidden");
+        document.getElementById("cvLockedSignerName").textContent = c.signer_name || "Authorized Signatory";
+        document.getElementById("cvLockedSignerRole").textContent = [c.signer_role, c.signer_email].filter(Boolean).join(" · ");
+        document.getElementById("cvLockedSignedAt").textContent = c.signed_at || "";
+        document.getElementById("cvLockedHash").textContent = c.contract_hash || "";
+
+        const sigBox = document.getElementById("cvRenderedSigBox");
+        if (c.signature_data && String(c.signature_data).startsWith("data:image/")) {
+          sigBox.innerHTML = `<img src="${c.signature_data}" alt="Client Signature" class="max-h-20 object-contain" />`;
+        } else {
+          sigBox.innerHTML = `<span class="font-serif italic text-xl text-slate-800">${escapeHtml(c.signer_name || "Electronically Signed")}</span>`;
+        }
+      } else {
+        document.getElementById("cvSignFormSection").classList.remove("hidden");
+        document.getElementById("cvSignedLockedSection").classList.add("hidden");
+        document.getElementById("cvPreHash").textContent = String(c.contract_hash || "").slice(0, 18) + "...";
+      }
     }
 
-    function openSigningModal(contractId, hash) {
-      signingTargetContractId = contractId;
-      signingTargetHash = hash;
-      document.getElementById("s_contract_id_label").textContent = contractId;
-      document.getElementById("s_hash_label").textContent = hash;
-      document.getElementById("s_consent_checkbox").checked = false;
-      clearSigPad();
-      document.getElementById("signModal").classList.remove("hidden");
+    function initClientSignaturePad() {
+      const canvas = document.getElementById("clientSigCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((cx - rect.left) / rect.width) * canvas.width,
+          y: ((cy - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        clientSigIsDrawing = true;
+        clientSigHasDrawn = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!clientSigIsDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+
+      window.addEventListener("pointerup", () => { clientSigIsDrawing = false; });
+      window.addEventListener("pointercancel", () => { clientSigIsDrawing = false; });
     }
 
-    async function submitSignContract() {
-      const signer_name = document.getElementById("s_signer_name").value.trim();
-      const signer_role = document.getElementById("s_signer_role").value.trim();
-      const signer_email = document.getElementById("s_signer_email").value.trim();
-      const consent_accepted = document.getElementById("s_consent_checkbox").checked;
-      const signature_type = document.querySelector('input[name="sigMode"]:checked').value;
+    function clearClientSigPad() {
+      const canvas = document.getElementById("clientSigCanvas");
+      if (!canvas) return;
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      clientSigHasDrawn = false;
+    }
 
-      if (!signer_name || !signer_role || !signer_email) {
-        return showToast("Fill signer name, role, and email.", true);
+    async function submitClientSignature() {
+      const errEl = document.getElementById("cvSignError");
+      const btn = document.getElementById("cvSubmitSignBtn");
+      errEl.classList.add("hidden");
+
+      const signer_name = document.getElementById("cv_signer_name").value.trim();
+      const signer_role = document.getElementById("cv_signer_role").value.trim();
+      const signer_email = document.getElementById("cv_signer_email").value.trim();
+      const consent_accepted = document.getElementById("cv_agree_checkbox").checked;
+
+      if (!signer_name || !signer_role) {
+        errEl.textContent = "Please enter your Full Name and Title / Position.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!clientSigHasDrawn) {
+        errEl.textContent = "Please draw your signature in the signature box.";
+        errEl.classList.remove("hidden");
+        return;
       }
       if (!consent_accepted) {
-        return showToast("Legal consent checkbox must be checked.", true);
+        errEl.textContent = "Please check the agreement confirmation box before signing.";
+        errEl.classList.remove("hidden");
+        return;
       }
 
-      let signature_data = "";
-      if (signature_type === "PAD") {
-        if (!hasDrawn) return showToast("Please draw your signature.", true);
-        signature_data = sigCanvas.toDataURL("image/png");
-      } else {
-        signature_data = document.getElementById("s_typed_sig").value.trim();
-        if (!signature_data) return showToast("Please type your legal name.", true);
-      }
-
-      const now = new Date();
-      const signed_at = `${AugustFlowClient.formatDateDDMMYYYY(now)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const signature_data = document.getElementById("clientSigCanvas").toDataURL("image/png");
+      btn.disabled = true;
+      btn.textContent = "Signing & Locking...";
 
       try {
-        await client.signDigitalContract({
-          contract_id: signingTargetContractId,
+        const res = await client.signDigitalContract({
+          contract_id: activeClientContract.contract_id,
+          secret_token: activeClientSignToken,
           signer_name,
           signer_role,
           signer_email,
           consent_accepted,
-          signature_type,
+          signature_type: "PAD",
           signature_data,
-          contract_hash: signingTargetHash,
-          signed_at
+          contract_hash: activeClientContract.contract_hash
         });
 
-        const idx = contracts.findIndex((c) => c.contract_id === signingTargetContractId);
-        if (idx >= 0) {
-          contracts[idx] = { ...contracts[idx], status: "SIGNED", signer_name, signer_role, signer_email, signed_at };
-        } else {
-          contracts.unshift({
-            contract_id: signingTargetContractId,
-            client_name: document.getElementById("c_client_name").value.trim(),
-            app_code: document.getElementById("c_app_code").value.trim(),
-            fee_ks: Number(document.getElementById("c_fee_ks").value || 0),
-            status: "SIGNED",
-            signer_name,
-            signer_role,
-            signer_email,
-            signed_at,
-            contract_hash: signingTargetHash
-          });
-        }
-
-        renderContractTable();
-        closeModal("signModal");
-        showToast(`Signed & verified (${signed_at}).`);
+        activeClientContract = {
+          ...activeClientContract,
+          status: res.status || "SIGNED & LOCKED",
+          signer_name,
+          signer_role,
+          signer_email,
+          signed_at: res.signed_at,
+          contract_hash: res.contract_hash,
+          signature_type: "PAD",
+          signature_data
+        };
+        renderClientOnlyContract(activeClientContract);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
-        showToast(err.message, true);
+        errEl.textContent = err.message || "Unable to complete signature. Please try again.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign & Lock Agreement";
       }
     }
-
-    // Init
-    window.addEventListener("DOMContentLoaded", () => {
-      const todayISO = new Date().toISOString().slice(0, 10);
-      const nextYearISO = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-      document.getElementById("c_start_date").value = todayISO;
-      document.getElementById("c_expiry_date").value = nextYearISO;
-      document.getElementById("sessionTokenInput").value = client.getSessionToken();
-      updateContractPreview();
-      loadDashboardData();
-    });
   </script>
 </body>
 </html>
