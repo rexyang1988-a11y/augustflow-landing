@@ -1,4 +1,4 @@
-// augustflow-client.js
+// augustflow-client.js — Level 3 Central License & Digital Contract Client
 (function (global) {
   "use strict";
 
@@ -27,14 +27,19 @@
       return sessionStorage.getItem(this.sessionTokenKey) || "";
     }
 
+    clearSession() {
+      sessionStorage.removeItem(this.sessionTokenKey);
+    }
+
     /**
      * Core request wrapper
-     * Note: Direct Google Apps Script Web App requires text/plain to avoid CORS preflight.
-     * Session token is safely attached in payload (and header when proxied via Cloudflare Worker).
+     * Direct Google Apps Script Web App uses text/plain to avoid CORS preflight.
      */
-    async request(action, payload = {}) {
+    async request(action, payload = {}, opts = {}) {
       const url = this.getApiUrl();
-      const token = this.getSessionToken();
+      const token = opts.overrideToken !== undefined
+        ? opts.overrideToken
+        : (opts.publicRequest ? "" : this.getSessionToken());
 
       const bodyData = {
         action,
@@ -77,36 +82,72 @@
       return data;
     }
 
-    // --- 5 Required Backend Actions ---
+    // --- Level 3 Security & Client-Only Actions ---
+
+    /** Verify Admin Master Password against Apps Script Properties */
+    async verifyAdmin(masterPassword) {
+      const res = await this.request("VERIFY_ADMIN", {}, { overrideToken: masterPassword });
+      if (res.authorized) {
+        this.setSessionToken(masterPassword);
+      }
+      return res;
+    }
+
+    /** Fetch strictly 1 client contract using contract_id + secret_token (No admin session needed) */
+    async getClientContract({ contract_id, secret_token }) {
+      return this.request(
+        "GET_CLIENT_CONTRACT",
+        { contract_id, secret_token },
+        { publicRequest: true }
+      );
+    }
+
+    // --- Core Backend Actions ---
 
     /** 1. VERIFY_LICENSE */
     async verifyLicense({ client_id, app_code, domain = global.location?.hostname || "" }) {
-      return this.request("VERIFY_LICENSE", { client_id, app_code, domain });
+      return this.request("VERIFY_LICENSE", { client_id, app_code, domain }, { publicRequest: true });
     }
 
-    /** 2. UPSERT_LICENSE (Manual Trial / Custom Date / Status update) */
+    /** 2. UPSERT_LICENSE (Manual Trial / Custom Date / Status / Category / Installment Fields) */
     async upsertLicense({
       client_id,
       client_name,
       app_code,
+      category = "Services",
+      app_domain = "",
       status,
       start_date,
       expiry_date,
       grace_days,
       alert_days_csv,
+      contract_id = "",
+      total_contract_ks,
+      amount_paid,
+      next_payment_due_date,
+      payment_ref,
       notes = ""
     }) {
-      return this.request("UPSERT_LICENSE", {
+      const payload = {
         client_id,
         client_name,
         app_code,
+        category,
+        app_domain,
         status,
         start_date,
         expiry_date,
         grace_days: Number(grace_days),
         alert_days_csv,
+        contract_id,
         notes
-      });
+      };
+      if (total_contract_ks !== undefined && total_contract_ks !== "") payload.total_contract_ks = Number(total_contract_ks);
+      if (amount_paid !== undefined && amount_paid !== "") payload.amount_paid = Number(amount_paid);
+      if (next_payment_due_date !== undefined) payload.next_payment_due_date = next_payment_due_date;
+      if (payment_ref !== undefined) payload.payment_ref = payment_ref;
+
+      return this.request("UPSERT_LICENSE", payload);
     }
 
     /** 3. ACTIVATE_PAID_LICENSE */
@@ -114,6 +155,9 @@
       client_id,
       app_code,
       amount_paid,
+      total_contract_ks,
+      is_installment_addon = false,
+      next_payment_due_date = "",
       start_date,
       expiry_date,
       contract_id,
@@ -123,6 +167,9 @@
         client_id,
         app_code,
         amount_paid: Number(amount_paid),
+        total_contract_ks: total_contract_ks !== undefined && total_contract_ks !== "" ? Number(total_contract_ks) : undefined,
+        is_installment_addon: Boolean(is_installment_addon),
+        next_payment_due_date,
         currency: "Ks",
         start_date,
         expiry_date,
@@ -137,8 +184,14 @@
       client_id,
       client_name,
       app_code,
-      scope,
+      category = "Services",
+      monthly_fee_ks = 0,
+      billing_plan = "10 Months - 2 Months Free",
+      setup_fee_ks = 0,
+      setup_fee_mode = "WAIVED",
+      total_amount_ks = 0,
       fee_ks,
+      scope,
       start_date,
       expiry_date,
       grace_days,
@@ -146,14 +199,21 @@
       contract_hash,
       contract_text
     }) {
+      const finalTotal = Number(total_amount_ks || fee_ks || 0);
       return this.request("CREATE_DIGITAL_CONTRACT", {
         contract_id,
         client_id,
         client_name,
         app_code,
-        scope,
-        fee_ks: Number(fee_ks),
+        category,
+        monthly_fee_ks: Number(monthly_fee_ks || 0),
+        billing_plan,
+        setup_fee_ks: Number(setup_fee_ks || 0),
+        setup_fee_mode,
+        total_amount_ks: finalTotal,
+        fee_ks: finalTotal,
         currency: "Ks",
+        scope,
         start_date,
         expiry_date,
         grace_days: Number(grace_days),
@@ -163,32 +223,38 @@
       });
     }
 
-    /** 5. SIGN_DIGITAL_CONTRACT */
+    /** 5. SIGN_DIGITAL_CONTRACT (Works via Client Secret Token OR Admin Session) */
     async signDigitalContract({
       contract_id,
+      secret_token = "",
       signer_name,
       signer_role,
-      signer_email,
+      signer_email = "",
       consent_accepted,
-      signature_type,
+      signature_type = "PAD",
       signature_data,
       contract_hash,
       signed_at
     }) {
-      return this.request("SIGN_DIGITAL_CONTRACT", {
-        contract_id,
-        signer_name,
-        signer_role,
-        signer_email,
-        consent_accepted: Boolean(consent_accepted),
-        signature_type,
-        signature_data,
-        contract_hash,
-        signed_at
-      });
+      return this.request(
+        "SIGN_DIGITAL_CONTRACT",
+        {
+          contract_id,
+          secret_token,
+          signer_name,
+          signer_role,
+          signer_email,
+          consent_accepted: Boolean(consent_accepted),
+          signature_type,
+          signature_data,
+          contract_hash,
+          signed_at
+        },
+        { publicRequest: Boolean(secret_token) }
+      );
     }
 
-    /** Optional helper if your GAS backend exposes LIST_DASHBOARD_DATA */
+    /** Fetch all licenses & contracts (Admin-only) */
     async fetchDashboardData() {
       return this.request("LIST_DASHBOARD_DATA", {});
     }
@@ -197,7 +263,7 @@
 
     static formatDateDDMMYYYY(dateInput) {
       if (!dateInput) return "";
-      if (/^\d{2}-\d{2}-\d{4}$/.test(dateInput)) return dateInput;
+      if (typeof dateInput === "string" && /^\d{2}-\d{2}-\d{4}$/.test(dateInput)) return dateInput;
       const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
       if (Number.isNaN(d.getTime())) return "";
       const dd = String(d.getDate()).padStart(2, "0");
@@ -207,20 +273,20 @@
     }
 
     static parseDDMMYYYY(str) {
-      if (!str || !/^\d{2}-\d{2}-\d{4}$/.test(str)) return null;
-      const [dd, mm, yyyy] = str.split("-").map(Number);
+      if (!str || !/^\d{2}-\d{2}-\d{4}$/.test(String(str).trim())) return null;
+      const [dd, mm, yyyy] = String(str).trim().split("-").map(Number);
       return new Date(yyyy, mm - 1, dd, 23, 59, 59);
     }
 
     static toISODateInput(ddmmyyyy) {
-      if (!ddmmyyyy || !/^\d{2}-\d{2}-\d{4}$/.test(ddmmyyyy)) return "";
-      const [dd, mm, yyyy] = ddmmyyyy.split("-");
+      if (!ddmmyyyy || !/^\d{2}-\d{2}-\d{4}$/.test(String(ddmmyyyy).trim())) return "";
+      const [dd, mm, yyyy] = String(ddmmyyyy).trim().split("-");
       return `${yyyy}-${mm}-${dd}`;
     }
 
     static fromISODateInput(iso) {
-      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
-      const [yyyy, mm, dd] = iso.split("-");
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso).trim())) return "";
+      const [yyyy, mm, dd] = String(iso).trim().split("-");
       return `${dd}-${mm}-${yyyy}`;
     }
 
@@ -244,6 +310,11 @@
       return Array.from(new Uint8Array(hashBuffer))
         .map((b) => b.toString(16).padStart(2, "0"))
         .join("");
+    }
+
+    static buildClientSignUrl(contractId, secretToken) {
+      const base = `${global.location.origin}${global.location.pathname}`;
+      return `${base}?sign=${encodeURIComponent(contractId)}&t=${encodeURIComponent(secretToken)}`;
     }
   }
 
